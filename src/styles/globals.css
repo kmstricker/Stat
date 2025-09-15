@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  
+  /* Stat Application Color Palette */
+  --color-primary: #54c4c1;
+  --color-background: #FFFFFF;
+  --color-content-bg: #F8F9FA;
+  --color-text-primary: #212529;
+  --color-text-secondary: #6C757D;
+  --color-border: #E9ECEF;
+  
+  /* Semantic color mappings */
+  --color-accent: var(--color-primary);
+  --color-surface: var(--color-content-bg);
+  --color-muted: var(--color-text-secondary);
+  
+  /* Typography scale */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+  --font-size-5xl: 3rem;
+  
+  /* Spacing system (8px grid) */
+  --spacing-1: 0.125rem;
+  --spacing-2: 0.25rem;
+  --spacing-3: 0.375rem;
+  --spacing-4: 0.5rem;
+  --spacing-6: 0.75rem;
+  --spacing-8: 1rem;
+  --spacing-12: 1.5rem;
+  --spacing-16: 2rem;
+  --spacing-20: 2.5rem;
+  --spacing-24: 3rem;
+  --spacing-32: 4rem;
+  --spacing-40: 5rem;
+  --spacing-48: 6rem;
+  --spacing-56: 7rem;
+  --spacing-64: 8rem;
+}
