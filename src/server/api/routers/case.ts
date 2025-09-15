@@ -1,0 +1,238 @@
+/**
+ * @file tRPC router for case-related procedures
+ * @description Handles veterinary case operations including file upload, parsing,
+ * data retrieval, and export functionality for the Stat application.
+ * @requires trpc - For creating router and procedures
+ * @requires zod - For input validation schemas
+ * @requires ai.service - For medical record parsing
+ */
+
+import { z } from "zod";
+import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { parseMedicalRecord, generateDataSummary } from "~/server/services/ai.service";
+
+/**
+ * Input validation schema for file upload and parsing
+ */
+const uploadAndParseInputSchema = z.object({
+  content: z.string().min(1, "File content cannot be empty"),
+  fileName: z.string().min(1, "File name is required"),
+});
+
+/**
+ * Case router containing all case-related tRPC procedures
+ */
+export const caseRouter = createTRPCRouter({
+  /**
+   * Uploads and parses a medical record file using AI
+   * Extracts structured data and stores it in the database
+   */
+  uploadAndParse: publicProcedure
+    .input(uploadAndParseInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Parse the medical record using AI service
+        const parsedData = await parseMedicalRecord(input.content, input.fileName);
+
+        // Create patient if patient data exists
+        let patient = null;
+        if (parsedData.patient) {
+          patient = await ctx.db.patient.create({
+            data: {
+              name: parsedData.patient.name,
+              species: parsedData.patient.species,
+              breed: parsedData.patient.breed,
+              age: parsedData.patient.age,
+              sex: parsedData.patient.sex,
+              weight: parsedData.patient.weight,
+              ownerId: parsedData.patient.ownerId,
+            },
+          });
+        }
+
+        // Create the case record
+        const caseRecord = await ctx.db.case.create({
+          data: {
+            fileName: parsedData.case.fileName,
+            caseNumber: parsedData.case.caseNumber,
+            species: parsedData.case.species,
+            breed: parsedData.case.breed,
+            age: parsedData.case.age,
+            sex: parsedData.case.sex,
+            weight: parsedData.case.weight,
+            chiefComplaint: parsedData.case.chiefComplaint,
+            clinicalSigns: parsedData.case.clinicalSigns,
+            diagnosis: parsedData.case.diagnosis,
+            treatment: parsedData.case.treatment,
+            outcome: parsedData.case.outcome,
+            patientId: patient?.id,
+            createdById: "temp-user-id", // TODO: Replace with actual user ID when auth is implemented
+          },
+        });
+
+        // Create bloodwork panels if they exist
+        if (parsedData.bloodworkPanels && parsedData.bloodworkPanels.length > 0) {
+          await ctx.db.bloodworkPanel.createMany({
+            data: parsedData.bloodworkPanels.map((panel) => ({
+              caseId: caseRecord.id,
+              testDate: panel.testDate ? new Date(panel.testDate) : null,
+              wbc: panel.wbc,
+              rbc: panel.rbc,
+              hemoglobin: panel.hemoglobin,
+              hematocrit: panel.hematocrit,
+              platelets: panel.platelets,
+              glucose: panel.glucose,
+              bun: panel.bun,
+              creatinine: panel.creatinine,
+              alt: panel.alt,
+              ast: panel.ast,
+              alkp: panel.alkp,
+              totalProtein: panel.totalProtein,
+              albumin: panel.albumin,
+              globulin: panel.globulin,
+              sodium: panel.sodium,
+              potassium: panel.potassium,
+              chloride: panel.chloride,
+              notes: panel.notes,
+            })),
+          });
+        }
+
+        return {
+          success: true,
+          caseId: caseRecord.id,
+          message: "Medical record parsed and stored successfully",
+        };
+      } catch (error) {
+        console.error("Error in uploadAndParse:", error);
+        throw new Error(
+          `Failed to process medical record: ${
+            error instanceof Error ? error.message : "Unknown error"
+          }`
+        );
+      }
+    }),
+
+  /**
+   * Retrieves summary data for the dashboard infographic
+   * Returns aggregate statistics about cases in the database
+   */
+  getSummary: publicProcedure.query(async ({ ctx }) => {
+    try {
+      // Get total case count
+      const totalCases = await ctx.db.case.count();
+
+      // Get species distribution
+      const speciesData = await ctx.db.case.groupBy({
+        by: ["species"],
+        _count: {
+          species: true,
+        },
+        where: {
+          species: {
+            not: null,
+          },
+        },
+      });
+
+      // Format species distribution
+      const speciesDistribution = speciesData.reduce(
+        (acc, item) => {
+          if (item.species) {
+            acc[item.species] = item._count.species;
+          }
+          return acc;
+        },
+        {} as Record<string, number>
+      );
+
+      // Get recent cases count (last 30 days)
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      const recentCases = await ctx.db.case.count({
+        where: {
+          uploadedAt: {
+            gte: thirtyDaysAgo,
+          },
+        },
+      });
+
+      // Generate AI summary if we have data
+      let aiSummary = "No cases uploaded yet. Start by uploading your first medical record.";
+      if (totalCases > 0) {
+        aiSummary = await generateDataSummary(totalCases, speciesDistribution);
+      }
+
+      return {
+        totalCases,
+        recentCases,
+        speciesDistribution,
+        aiSummary,
+      };
+    } catch (error) {
+      console.error("Error in getSummary:", error);
+      throw new Error("Failed to retrieve case summary data");
+    }
+  }),
+
+  /**
+   * Exports all case data for Google Sheets integration
+   * Returns raw data that can be formatted for export
+   */
+  exportToGoogleSheet: publicProcedure.mutation(async ({ ctx }) => {
+    try {
+      // Fetch all cases with related data
+      const cases = await ctx.db.case.findMany({
+        include: {
+          patient: true,
+          bloodworkPanels: true,
+        },
+        orderBy: {
+          uploadedAt: "desc",
+        },
+      });
+
+      // Format data for export
+      const exportData = cases.map((caseItem) => ({
+        // Case information
+        caseId: caseItem.id,
+        fileName: caseItem.fileName,
+        caseNumber: caseItem.caseNumber,
+        uploadedAt: caseItem.uploadedAt.toISOString(),
+        
+        // Patient/Animal information
+        species: caseItem.species,
+        breed: caseItem.breed,
+        age: caseItem.age,
+        sex: caseItem.sex,
+        weight: caseItem.weight,
+        
+        // Clinical information
+        chiefComplaint: caseItem.chiefComplaint,
+        clinicalSigns: caseItem.clinicalSigns,
+        diagnosis: caseItem.diagnosis,
+        treatment: caseItem.treatment,
+        outcome: caseItem.outcome,
+        
+        // Patient details (if linked)
+        patientName: caseItem.patient?.name,
+        patientId: caseItem.patient?.id,
+        
+        // Bloodwork summary
+        bloodworkPanelCount: caseItem.bloodworkPanels.length,
+        hasBloodwork: caseItem.bloodworkPanels.length > 0,
+      }));
+
+      return {
+        success: true,
+        data: exportData,
+        totalRecords: exportData.length,
+        exportedAt: new Date().toISOString(),
+      };
+    } catch (error) {
+      console.error("Error in exportToGoogleSheet:", error);
+      throw new Error("Failed to export case data");
+    }
+  }),
+});

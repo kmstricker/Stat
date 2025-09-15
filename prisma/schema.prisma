@@ -14,16 +14,99 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
-model Post {
-    id        Int      @id @default(autoincrement())
-    name      String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
+model Case {
+    id          String   @id @default(cuid())
+    fileName    String
+    uploadedAt  DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+    
+    // Extracted case information
+    caseNumber  String?
+    species     String?
+    breed       String?
+    age         Float?   // Age in years (can be decimal for months)
+    sex         String?
+    weight      Float?   // Weight in kg
+    
+    // Clinical information
+    chiefComplaint    String?
+    clinicalSigns     String?
+    diagnosis         String?
+    treatment         String?
+    outcome           String?
+    
+    // Relations
+    patient         Patient?       @relation(fields: [patientId], references: [id])
+    patientId       String?
+    bloodworkPanels BloodworkPanel[]
+    
     createdBy   User   @relation(fields: [createdById], references: [id])
     createdById String
 
-    @@index([name])
+    @@index([species])
+    @@index([breed])
+    @@index([uploadedAt])
+}
+
+model Patient {
+    id       String @id @default(cuid())
+    name     String?
+    species  String
+    breed    String?
+    age      Float?  // Age in years
+    sex      String?
+    weight   Float?  // Weight in kg
+    
+    // Owner information (anonymized)
+    ownerId  String? // Anonymized owner identifier
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    cases Case[]
+    
+    @@index([species])
+    @@index([breed])
+}
+
+model BloodworkPanel {
+    id        String   @id @default(cuid())
+    testDate  DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Complete Blood Count (CBC)
+    wbc       Float? // White Blood Cells (10^9/L)
+    rbc       Float? // Red Blood Cells (10^12/L)
+    hemoglobin Float? // g/dL
+    hematocrit Float? // %
+    platelets  Float? // 10^9/L
+    
+    // Chemistry Panel
+    glucose    Float? // mg/dL
+    bun        Float? // Blood Urea Nitrogen mg/dL
+    creatinine Float? // mg/dL
+    alt        Float? // Alanine Aminotransferase U/L
+    ast        Float? // Aspartate Aminotransferase U/L
+    alkp       Float? // Alkaline Phosphatase U/L
+    totalProtein Float? // g/dL
+    albumin    Float? // g/dL
+    globulin   Float? // g/dL
+    
+    // Electrolytes
+    sodium     Float? // mEq/L
+    potassium  Float? // mEq/L
+    chloride   Float? // mEq/L
+    
+    // Additional parameters (can be extended)
+    notes      String?
+    
+    // Relations
+    case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+    caseId String
+    
+    @@index([testDate])
 }
 
 // Necessary for Next auth
@@ -62,7 +145,7 @@ model User {
     image         String?
     accounts      Account[]
     sessions      Session[]
-    posts         Post[]
+    cases         Case[]
 }
 
 model VerificationToken {
