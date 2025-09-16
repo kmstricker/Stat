@@ -127,7 +127,7 @@ export default function DashboardPage() {
                   <span className="text-primary">Stat</span> Dashboard
                 </h1>
                 <p className="text-text-secondary mt-1">
-                  <span className="text-primary font-medium">AI-powered</span> veterinary data analysis and research platform
+                  AI-powered veterinary data analysis and research platform
                 </p>
               </div>
             </div>

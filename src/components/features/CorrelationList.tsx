@@ -136,7 +136,7 @@ export function CorrelationList({ onBack }: CorrelationListProps) {
       {/* Header */}
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-text-primary mb-2">
-          Statistical <span className="text-primary">Correlations</span> Found
+          Statistical Correlations Found
         </h2>
         <p className="text-text-secondary max-w-2xl mx-auto">
           Select the correlations you want to include in your research paper. 

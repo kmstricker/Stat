@@ -104,7 +104,7 @@ export function CaseManager({ onCaseDeleted }: CaseManagerProps) {
         <div className="flex items-center gap-2">
           {isLoading && <Spinner size="sm" />}
           <svg 
-            className={`w-5 h-5 text-primary transition-transform ${isExpanded ? 'rotate-180' : ''}`} 
+            className={`w-12 h-12 text-primary transition-transform ${isExpanded ? 'rotate-180' : ''}`} 
             fill="none" 
             stroke="currentColor" 
             viewBox="0 0 24 24"
@@ -142,7 +142,6 @@ export function CaseManager({ onCaseDeleted }: CaseManagerProps) {
                   <div className="flex items-center justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-2 h-2 bg-primary rounded-full"></div>
                         <h4 className="font-medium text-text-primary truncate">
                           {case_.fileName}
                         </h4>
