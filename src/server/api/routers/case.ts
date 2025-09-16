@@ -8,8 +8,9 @@
  */
 
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, publicProcedure, protectedProcedure } from "~/server/api/trpc";
 import { parseMedicalRecord, generateDataSummary, findCorrelationsInData } from "~/server/services/ai.service";
+import { createGoogleSheet } from "~/server/services/googleSheets.service";
 
 /**
  * Input validation schema for file upload and parsing
@@ -233,11 +234,18 @@ export const caseRouter = createTRPCRouter({
     }),
 
   /**
-   * Exports all case data for Google Sheets integration
-   * Returns raw data that can be formatted for export
+   * Exports all case data to Google Sheets
+   * Creates a new Google Sheet with formatted veterinary case data
+   * Requires user authentication with Google OAuth
    */
-  exportToGoogleSheet: publicProcedure.mutation(async ({ ctx }) => {
+  exportToGoogleSheet: protectedProcedure.mutation(async ({ ctx }) => {
     try {
+      // Check if user has Google access token
+      const session = ctx.session;
+      if (!session?.accessToken) {
+        throw new Error("Google authentication required. Please sign in with Google to export to Sheets.");
+      }
+
       // Fetch all cases with related data
       const cases = await ctx.db.case.findMany({
         include: {
@@ -248,6 +256,10 @@ export const caseRouter = createTRPCRouter({
           uploadedAt: "desc",
         },
       });
+
+      if (cases.length === 0) {
+        throw new Error("No case data available to export. Please upload and analyze some medical records first.");
+      }
 
       // Format data for export
       const exportData = cases.map((caseItem) => ({
@@ -280,15 +292,20 @@ export const caseRouter = createTRPCRouter({
         hasBloodwork: caseItem.bloodworkPanels.length > 0,
       }));
 
-      return {
-        success: true,
-        data: exportData,
-        totalRecords: exportData.length,
-        exportedAt: new Date().toISOString(),
-      };
+      console.log("Exporting case data to Google Sheets:", {
+        totalCases: exportData.length,
+        userId: session.user.id,
+      });
+
+      // Use Google Sheets service to create the spreadsheet
+      const result = await createGoogleSheet(session.accessToken, exportData);
+
+      return result;
     } catch (error) {
       console.error("Error in exportToGoogleSheet:", error);
-      throw new Error("Failed to export case data");
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to export case data to Google Sheets"
+      );
     }
   }),
 

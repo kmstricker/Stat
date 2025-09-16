@@ -10,6 +10,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSession, signIn } from "next-auth/react";
 import { MultiFileUploader } from "~/components/features/MultiFileUploader";
 import { DataInfographic } from "~/components/features/DataInfographic";
 import { CaseManager } from "~/components/features/CaseManager";
@@ -25,6 +26,7 @@ import { api } from "~/components/providers/TRPCProvider";
  * @returns JSX.Element
  */
 export default function DashboardPage() {
+  const { data: session, status } = useSession();
   const [refreshKey, setRefreshKey] = useState(0);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [lastUploadedCase, setLastUploadedCase] = useState<string>("");
@@ -34,11 +36,15 @@ export default function DashboardPage() {
   // Export mutation for Google Sheets functionality
   const exportMutation = api.case.exportToGoogleSheet.useMutation({
     onSuccess: (data) => {
-      // For now, just log the data. In future phases, this will integrate with Google Sheets API
-      console.log("Export data:", data);
-      alert(`Successfully exported ${data.totalRecords} records. Check console for data.`);
+      if (data.spreadsheetUrl) {
+        window.open(data.spreadsheetUrl, '_blank');
+        alert(`Successfully exported ${data.recordsExported} records to Google Sheets!`);
+      } else {
+        alert(data.message);
+      }
     },
     onError: (error) => {
+      console.error("Export failed:", error);
       alert(`Export failed: ${error.message}`);
     },
   });
@@ -90,8 +96,13 @@ export default function DashboardPage() {
 
   /**
    * Handles export button click
+   * Checks for authentication before exporting
    */
   const handleExportClick = () => {
+    if (!session) {
+      signIn("google");
+      return;
+    }
     exportMutation.mutate();
   };
 
