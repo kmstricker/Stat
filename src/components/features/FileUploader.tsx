@@ -215,7 +215,7 @@ export function FileUploader({ onUploadSuccess, onUploadError }: FileUploaderPro
             </div>
             <p className="text-primary font-medium">🎉 Upload successful!</p>
             <p className="text-text-secondary text-sm">
-              Medical record has been <span className="text-primary font-medium">parsed and stored</span>
+              Medical record has been parsed and stored
             </p>
             <Button variant="secondary" onClick={handleReset}>
               Upload Another File
@@ -249,13 +249,13 @@ export function FileUploader({ onUploadSuccess, onUploadError }: FileUploaderPro
             {uploadState === "idle" && (
               <>
                 <p className="text-text-primary font-medium">
-                  Drag and drop your <span className="text-primary">medical record</span> here
+                  Drag and drop your medical record here
                 </p>
                 <p className="text-text-secondary text-sm">
                   or click to browse files
                 </p>
                 <p className="text-text-secondary text-xs">
-                  Supports <span className="text-primary font-medium">.md, .markdown, and .txt</span> files (max 5MB)
+                  Supports .md, .markdown, and .txt files (max 5MB)
                 </p>
               </>
             )}
