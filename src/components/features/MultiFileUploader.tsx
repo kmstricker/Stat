@@ -10,6 +10,7 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
+import toast from "react-hot-toast";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
@@ -237,17 +238,17 @@ export function MultiFileUploader({ onUploadSuccess, onUploadError }: MultiFileU
    * Gets the appropriate CSS classes for the drop zone
    */
   const getDropZoneClasses = (): string => {
-    const baseClasses = "border-2 border-dashed rounded-lg p-8 text-center transition-colors";
+    const baseClasses = "border-2 border-dashed rounded-lg p-8 text-center transition-all duration-300 ease-in-out";
     
     if (uploadState === "error") {
       return `${baseClasses} border-red-300 bg-red-50`;
     }
     
     if (dragActive) {
-      return `${baseClasses} border-primary bg-primary/10`;
+      return `${baseClasses} border-primary bg-primary/10 scale-105 shadow-lg`;
     }
     
-    return `${baseClasses} border-primary/20 bg-primary/5 hover:border-primary hover:bg-primary/10`;
+    return `${baseClasses} border-primary/20 bg-primary/5 hover:border-primary hover:bg-primary/10 hover:scale-102`;
   };
 
   return (
@@ -268,11 +269,12 @@ export function MultiFileUploader({ onUploadSuccess, onUploadError }: MultiFileU
             onChange={handleFileChange}
             className="hidden"
             id="file-upload"
+            aria-label="Upload medical record files"
           />
           
           <div className="space-y-4">
             <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto">
-              <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
             </div>

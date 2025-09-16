@@ -8,6 +8,7 @@
  */
 
 import { Inter } from "next/font/google";
+import { Toaster } from "react-hot-toast";
 import { TRPCProvider } from "~/components/providers/TRPCProvider";
 import { SessionProvider } from "~/components/providers/SessionProvider";
 import "~/styles/globals.css";
@@ -34,6 +35,32 @@ export default function RootLayout({
         <SessionProvider>
           <TRPCProvider>
             {children}
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                duration: 4000,
+                style: {
+                  background: '#F8F9FA',
+                  color: '#212529',
+                  border: '1px solid #E9ECEF',
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                },
+                success: {
+                  iconTheme: {
+                    primary: '#54c4c1',
+                    secondary: '#FFFFFF',
+                  },
+                },
+                error: {
+                  iconTheme: {
+                    primary: '#dc3545',
+                    secondary: '#FFFFFF',
+                  },
+                },
+              }}
+            />
           </TRPCProvider>
         </SessionProvider>
       </body>

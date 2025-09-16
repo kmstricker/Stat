@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useSession, signIn } from "next-auth/react";
+import toast from "react-hot-toast";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
@@ -57,7 +58,7 @@ export function PaperEditor({
     },
     onError: (error) => {
       console.error("Failed to save paper:", error);
-      alert("Failed to save changes. Please try again.");
+      toast.error("Failed to save changes. Please try again.");
     },
   });
 

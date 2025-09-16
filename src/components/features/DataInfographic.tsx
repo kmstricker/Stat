@@ -74,8 +74,8 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
     label: string; 
     subtitle?: string;
   }) => (
-    <div className="bg-background rounded-lg p-6 border border-border text-center">
-      <div className="text-3xl font-bold text-primary mb-2">
+    <div className="bg-background rounded-lg p-6 border border-border text-center transition-all duration-300 hover:shadow-md hover:scale-105">
+      <div className="text-3xl font-bold text-primary mb-2 animate-in fade-in duration-700">
         {number.toLocaleString()}
       </div>
       <div className="text-text-primary font-medium mb-1">
@@ -131,7 +131,7 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
   };
 
   return (
-    <div className="bg-surface rounded-lg p-8 border border-primary/20 relative overflow-hidden">
+    <div className="bg-surface rounded-lg p-8 border border-primary/20 relative overflow-hidden animate-in fade-in duration-500">
       {/* Loading Progress Bar */}
       {isFetching && (
         <div className="absolute top-0 left-0 right-0 h-1 bg-primary/20">

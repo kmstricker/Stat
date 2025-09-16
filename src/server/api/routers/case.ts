@@ -33,7 +33,7 @@ export const caseRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       try {
         // Parse the medical record using AI service
-        const parsedData = await parseMedicalRecord(input.content, input.fileName);
+        const parsedData = await parseMedicalRecord(input.content, input.fileName, ctx.session?.user?.id);
 
         // Create patient if patient data exists
         let patient = null;

@@ -12,6 +12,7 @@
 
 import React, { useState, use } from "react";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
@@ -51,14 +52,16 @@ export default function PaperPage({ params }: PaperPageProps) {
     onSuccess: (data) => {
       if (data.documentUrl) {
         window.open(data.documentUrl, '_blank');
-        alert("Paper successfully exported to Google Docs!");
+        toast.success("Paper successfully exported to Google Docs!", {
+          duration: 5000,
+        });
       } else {
-        alert("Paper exported successfully!");
+        toast.success("Paper exported successfully!");
       }
     },
     onError: (error) => {
       console.error("Export failed:", error);
-      alert(`Failed to export to Google Docs: ${error.message}`);
+      toast.error(`Failed to export to Google Docs: ${error.message}`);
     },
   });
 
@@ -70,10 +73,10 @@ export default function PaperPage({ params }: PaperPageProps) {
 
     try {
       await navigator.clipboard.writeText(paper.fullText);
-      alert("Paper content copied to clipboard!");
+      toast.success("Paper content copied to clipboard!");
     } catch (error) {
       console.error("Failed to copy to clipboard:", error);
-      alert("Failed to copy to clipboard");
+      toast.error("Failed to copy to clipboard");
     }
   };
 

@@ -8,6 +8,7 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { env } from "~/env";
+import { logger } from "./logging.service";
 
 // Initialize the Gemini API client
 const genAI = new GoogleGenerativeAI(env.GOOGLE_API_KEY);
@@ -72,9 +73,17 @@ interface ParsedMedicalRecord {
  */
 export async function parseMedicalRecord(
   content: string,
-  fileName: string
+  fileName: string,
+  userId?: string
 ): Promise<ParsedMedicalRecord> {
+  const startTime = Date.now();
+  
   try {
+    logger.debug("Starting medical record parsing", "AI_API", {
+      fileName,
+      contentLength: content.length,
+    }, userId);
+
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     const prompt = `
@@ -192,9 +201,20 @@ Extract the data and return ONLY the JSON:`;
       parsedData.patient.species = parsedData.case.species || "Unknown";
     }
 
+    const duration = Date.now() - startTime;
+    logger.logAIOperation("PARSE_MEDICAL_RECORD", true, duration, {
+      fileName,
+      hasPatient: !!parsedData.patient,
+      bloodworkPanelsCount: parsedData.bloodworkPanels?.length || 0,
+    }, userId);
+
     return parsedData;
   } catch (error) {
-    console.error("Error parsing medical record:", error);
+    const duration = Date.now() - startTime;
+    logger.logAIOperation("PARSE_MEDICAL_RECORD", false, duration, {
+      fileName,
+    }, userId, error instanceof Error ? error : new Error(String(error)));
+    
     throw new Error(`Failed to parse medical record: ${error instanceof Error ? error.message : "Unknown error"}`);
   }
 }

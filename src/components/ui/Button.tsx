@@ -37,19 +37,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * @returns String of CSS classes
  */
 function getVariantClasses(variant: ButtonVariant, disabled: boolean): string {
-  const baseClasses = "font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2";
+  const baseClasses = "font-medium transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded-md";
   
   if (disabled) {
-    return `${baseClasses} bg-border text-text-secondary cursor-not-allowed`;
+    return `${baseClasses} bg-border text-text-secondary cursor-not-allowed opacity-50`;
   }
 
   switch (variant) {
     case "primary":
-      return `${baseClasses} bg-primary text-white hover:opacity-90 focus:ring-primary`;
+      // Solid #54c4c1 background, white text, subtle box-shadow on hover
+      return `${baseClasses} bg-primary text-white hover:bg-primary/90 hover:shadow-md active:bg-primary/95 transform hover:scale-[1.02] active:scale-[0.98]`;
     case "secondary":
-      return `${baseClasses} bg-surface border border-border text-text-primary hover:bg-border focus:ring-primary`;
+      // Transparent background, #54c4c1 border, #54c4c1 text, light tint on hover
+      return `${baseClasses} bg-transparent border border-primary text-primary hover:bg-primary/5 active:bg-primary/10`;
     default:
-      return baseClasses;
+      return `${baseClasses} bg-primary text-white hover:bg-primary/90 hover:shadow-md`;
   }
 }
 
@@ -62,13 +64,13 @@ function getVariantClasses(variant: ButtonVariant, disabled: boolean): string {
 function getSizeClasses(size: ButtonSize): string {
   switch (size) {
     case "sm":
-      return "px-3 py-1.5 text-sm rounded";
+      return "px-3 py-2 text-sm"; // 12px padding, 14px text
     case "md":
-      return "px-4 py-2 text-base rounded-lg";
+      return "px-4 py-3 text-sm"; // 16px padding, 14px text (label size from UI guide)
     case "lg":
-      return "px-6 py-3 text-lg rounded-lg";
+      return "px-6 py-4 text-base"; // 24px padding, 16px text
     default:
-      return "px-4 py-2 text-base rounded-lg";
+      return "px-4 py-3 text-sm"; // Default to medium
   }
 }
 
