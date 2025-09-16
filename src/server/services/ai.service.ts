@@ -81,12 +81,14 @@ export async function parseMedicalRecord(
 You are a veterinary data extraction specialist. Parse the following medical record and extract structured data.
 
 CRITICAL INSTRUCTIONS:
-1. Return ONLY valid JSON - no markdown, no explanations, no additional text
-2. All numeric values must be numbers, not strings
-3. Dates should be in ISO format (YYYY-MM-DD) or null if not found
-4. If a field is not found or unclear, use null (not empty strings)
-5. Species should be standardized (e.g., "Canine", "Feline", "Equine")
-6. Sex should be standardized (e.g., "Male", "Female", "Male Neutered", "Female Spayed")
+1. Return ONLY valid JSON - NO markdown code blocks, NO backticks, NO explanations, NO additional text
+2. Do NOT wrap the JSON in \`\`\`json or \`\`\` markers
+3. All numeric values must be numbers, not strings
+4. Dates should be in ISO format (YYYY-MM-DD) or null if not found
+5. If a field is not found or unclear, use null (not empty strings)
+6. Species should be standardized (e.g., "Canine", "Feline", "Equine")
+7. Sex should be standardized (e.g., "Male", "Female", "Male Neutered", "Female Spayed")
+8. Start your response directly with { and end with }
 
 Expected JSON structure:
 {
@@ -145,14 +147,39 @@ Extract the data and return ONLY the JSON:`;
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const text = response.text();
+    let text = response.text();
+
+    // Clean up the response - remove markdown code blocks if present
+    text = text.trim();
+    
+    // Remove ```json and ``` markers if they exist
+    if (text.startsWith('```json')) {
+      text = text.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (text.startsWith('```')) {
+      text = text.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+    
+    // Remove any remaining backticks at start/end
+    text = text.replace(/^`+|`+$/g, '').trim();
 
     // Parse the JSON response
     let parsedData: ParsedMedicalRecord;
     try {
       parsedData = JSON.parse(text) as ParsedMedicalRecord;
     } catch (parseError) {
-      throw new Error(`Failed to parse AI response as JSON: ${parseError}`);
+      console.error("Failed to parse AI response. Raw response:", text);
+      console.error("Parse error:", parseError);
+      
+      // Try to provide a more helpful error message
+      if (text.includes('```')) {
+        throw new Error("AI returned response with code blocks. Please try again.");
+      } else if (text.length === 0) {
+        throw new Error("AI returned empty response. Please try again.");
+      } else if (!text.startsWith('{')) {
+        throw new Error("AI returned non-JSON response. Please try again.");
+      } else {
+        throw new Error(`Invalid JSON format from AI: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`);
+      }
     }
 
     // Validate required fields
