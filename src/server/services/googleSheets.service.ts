@@ -123,20 +123,35 @@ function formatCaseDataForSheets(cases: CaseExportData[]) {
  * @returns Array of formatting requests
  */
 function createFormattingRequests(rowCount: number, columnCount: number) {
+  // Ensure we have valid dimensions
+  const safeColumnCount = Math.max(1, Math.min(columnCount, 26)); // Limit to A-Z columns
+  const safeRowCount = Math.max(1, rowCount);
+
   return [
-    // Format header row
+    // Auto-resize columns first (this is less likely to fail)
     {
+      autoResizeDimensions: {
+        dimensions: {
+          sheetId: 0,
+          dimension: "COLUMNS",
+          startIndex: 0,
+          endIndex: safeColumnCount,
+        },
+      },
+    },
+    // Format header row (only if we have at least one row)
+    ...(safeRowCount > 0 ? [{
       repeatCell: {
         range: {
           sheetId: 0,
           startRowIndex: 0,
           endRowIndex: 1,
           startColumnIndex: 0,
-          endColumnIndex: columnCount,
+          endColumnIndex: safeColumnCount,
         },
         cell: {
           userEnteredFormat: {
-            backgroundColor: { red: 0.2, green: 0.6, blue: 0.86 },
+            backgroundColor: { red: 0.33, green: 0.69, blue: 0.89 },
             textFormat: {
               foregroundColor: { red: 1, green: 1, blue: 1 },
               bold: true,
@@ -145,20 +160,9 @@ function createFormattingRequests(rowCount: number, columnCount: number) {
         },
         fields: "userEnteredFormat(backgroundColor,textFormat)",
       },
-    },
-    // Auto-resize columns
-    {
-      autoResizeDimensions: {
-        dimensions: {
-          sheetId: 0,
-          dimension: "COLUMNS",
-          startIndex: 0,
-          endIndex: columnCount,
-        },
-      },
-    },
-    // Freeze header row
-    {
+    }] : []),
+    // Freeze header row (only if we have data)
+    ...(safeRowCount > 1 ? [{
       updateSheetProperties: {
         properties: {
           sheetId: 0,
@@ -168,7 +172,7 @@ function createFormattingRequests(rowCount: number, columnCount: number) {
         },
         fields: "gridProperties.frozenRowCount",
       },
-    },
+    }] : []),
   ];
 }
 
@@ -187,7 +191,7 @@ export async function createGoogleSheet(
     const sheets = google.sheets({ version: "v4", auth: oauth2Client });
     const drive = google.drive({ version: "v3", auth: oauth2Client });
 
-    // Create a new spreadsheet
+    // Create a new spreadsheet with basic properties
     const createResponse = await sheets.spreadsheets.create({
       requestBody: {
         properties: {
@@ -198,8 +202,8 @@ export async function createGoogleSheet(
             properties: {
               title: "Case Data",
               gridProperties: {
-                rowCount: caseData.length + 1, // +1 for header
-                columnCount: 18, // Number of columns we're exporting
+                rowCount: Math.max(100, caseData.length + 10), // Ensure enough rows
+                columnCount: 20, // Ensure enough columns
               },
             },
           },
@@ -225,18 +229,43 @@ export async function createGoogleSheet(
       },
     });
 
-    // Apply formatting
-    const formattingRequests = createFormattingRequests(
-      formattedData.length,
-      formattedData[0]?.length || 18
-    );
-
-    await sheets.spreadsheets.batchUpdate({
-      spreadsheetId,
-      requestBody: {
-        requests: formattingRequests,
-      },
-    });
+    // Apply basic formatting - but only if we have data
+    if (formattedData.length > 0 && formattedData[0]) {
+      try {
+        // Simple approach: just format the header row with basic styling
+        await sheets.spreadsheets.batchUpdate({
+          spreadsheetId,
+          requestBody: {
+            requests: [
+              {
+                repeatCell: {
+                  range: {
+                    sheetId: 0,
+                    startRowIndex: 0,
+                    endRowIndex: 1,
+                    startColumnIndex: 0,
+                    endColumnIndex: Math.min(formattedData[0].length, 18),
+                  },
+                  cell: {
+                    userEnteredFormat: {
+                      backgroundColor: { red: 0.33, green: 0.69, blue: 0.89 },
+                      textFormat: {
+                        foregroundColor: { red: 1, green: 1, blue: 1 },
+                        bold: true,
+                      },
+                    },
+                  },
+                  fields: "userEnteredFormat(backgroundColor,textFormat)",
+                },
+              },
+            ],
+          },
+        });
+      } catch (formatError) {
+        console.warn("Header formatting failed, but data was inserted successfully:", formatError);
+        // Continue without formatting - the data is still there
+      }
+    }
 
     // Make the spreadsheet shareable
     await drive.permissions.create({
