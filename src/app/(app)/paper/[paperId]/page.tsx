@@ -10,7 +10,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
@@ -20,25 +20,28 @@ import { Spinner } from "~/components/ui/Spinner";
  * Props interface for the paper page
  */
 interface PaperPageProps {
-  params: {
+  params: Promise<{
     paperId: string;
-  };
+  }>;
 }
 
 /**
  * Paper display page component
  * Shows the complete generated research paper with formatting
  * 
- * @param params - Route parameters containing paperId
+ * @param params - Route parameters containing paperId (Promise in Next.js 15)
  * @returns JSX.Element
  */
 export default function PaperPage({ params }: PaperPageProps) {
   const router = useRouter();
   const [showFullText, setShowFullText] = useState(false);
+  
+  // Unwrap params using React.use() for Next.js 15 compatibility
+  const { paperId } = use(params);
 
   // Fetch paper data
   const { data: paper, isLoading, error } = api.paper.getById.useQuery({
-    paperId: params.paperId,
+    paperId,
   });
 
   /**
