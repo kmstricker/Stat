@@ -401,3 +401,167 @@ Analyze the data and return ONLY the JSON:`;
     throw new Error(`Failed to analyze data for correlations: ${error instanceof Error ? error.message : "Unknown error"}`);
   }
 }
+
+/**
+ * Interface for paper generation input
+ */
+interface PaperGenerationInput {
+  correlations: Array<{
+    id: string;
+    summary: string;
+    variable1: string;
+    variable2: string;
+    pValue: number;
+  }>;
+  userSections: {
+    abstract?: string;
+    introduction?: string;
+    methods?: string;
+    results?: string;
+    discussion?: string;
+    conclusion?: string;
+    citations?: string;
+  };
+  citationFormat: string;
+  title?: string;
+}
+
+/**
+ * Interface for generated paper result
+ */
+interface GeneratedPaper {
+  title: string;
+  abstract: string;
+  introduction: string;
+  methods: string;
+  results: string;
+  discussion: string;
+  conclusion: string;
+  citations: string;
+  fullText: string;
+}
+
+/**
+ * Generates a complete research paper from correlations and user input
+ * Uses Google Gemini AI to create a cohesive, professional veterinary research paper
+ * 
+ * @param input - Paper generation parameters including correlations and user sections
+ * @returns Promise<GeneratedPaper> Complete generated paper with all sections
+ * @throws Error if generation fails or response is invalid
+ */
+export async function generateFullPaper(input: PaperGenerationInput): Promise<GeneratedPaper> {
+  try {
+    const { correlations, userSections, citationFormat, title } = input;
+
+    // Prepare correlation data for the prompt
+    const correlationData = correlations.map(corr => ({
+      summary: corr.summary,
+      variables: `${corr.variable1} and ${corr.variable2}`,
+      pValue: corr.pValue,
+      significance: corr.pValue < 0.001 ? "highly significant" : corr.pValue < 0.01 ? "very significant" : "significant"
+    }));
+
+    // Auto-generate methods section if not provided by user
+    const methodsSection = userSections.methods || `
+Statistical analysis was performed using AI-powered correlation analysis on veterinary case data. 
+Data from ${correlations.length} statistically significant correlation${correlations.length !== 1 ? 's' : ''} 
+were analyzed using advanced statistical methods. Significance was determined using p-values with 
+α = 0.05 as the threshold for statistical significance. All correlations included in this study 
+demonstrated p-values < 0.05, indicating statistically significant relationships between variables.
+    `.trim();
+
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    const prompt = `
+You are a veterinary research scientist writing a professional research paper for publication in a peer-reviewed journal.
+
+CRITICAL INSTRUCTIONS:
+1. Return ONLY valid JSON - NO markdown code blocks, NO backticks, NO explanations
+2. Write a cohesive, professional research paper based on the provided correlations
+3. Use proper academic language and structure
+4. Format citations in ${citationFormat} style
+5. Start your response directly with { and end with }
+
+CORRELATION DATA:
+${JSON.stringify(correlationData, null, 2)}
+
+USER-PROVIDED SECTIONS:
+${Object.entries(userSections).map(([section, content]) => 
+  content ? `${section.toUpperCase()}: ${content}` : ''
+).filter(Boolean).join('\n\n')}
+
+PAPER REQUIREMENTS:
+- Title: ${title || 'Generate an appropriate title based on the correlations'}
+- Abstract: 200-300 words summarizing the study
+- Introduction: Background and rationale for the study
+- Methods: ${methodsSection}
+- Results: Present the correlation findings with statistical details
+- Discussion: Interpret the findings and their clinical significance
+- Conclusion: Summarize key findings and implications
+- Citations: Include relevant veterinary literature in ${citationFormat} format
+
+Expected JSON structure:
+{
+  "title": "Professional research paper title",
+  "abstract": "Complete abstract section",
+  "introduction": "Complete introduction section",
+  "methods": "Complete methods section",
+  "results": "Complete results section with statistical findings",
+  "discussion": "Complete discussion section",
+  "conclusion": "Complete conclusion section",
+  "citations": "Complete citations section in ${citationFormat} format",
+  "fullText": "Complete paper with all sections combined in proper academic format"
+}
+
+WRITING GUIDELINES:
+- Use professional veterinary terminology
+- Include statistical details (p-values, correlation strengths)
+- Discuss clinical implications of findings
+- Reference established veterinary literature
+- Maintain academic tone throughout
+- Ensure logical flow between sections
+- Include limitations and future research directions
+
+Generate the complete research paper and return ONLY the JSON:`;
+
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    let text = response.text();
+
+    // Clean up the response - remove markdown code blocks if present
+    text = text.trim();
+
+    // Remove ```json and ``` markers if they exist
+    if (text.startsWith('```json')) {
+      text = text.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (text.startsWith('```')) {
+      text = text.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+
+    // Remove any remaining backticks at start/end
+    text = text.replace(/^`+|`+$/g, '').trim();
+
+    // Parse the JSON response
+    let generatedPaper: GeneratedPaper;
+    try {
+      generatedPaper = JSON.parse(text) as GeneratedPaper;
+    } catch (parseError) {
+      console.error("Failed to parse AI paper generation. Raw response:", text);
+      console.error("Parse error:", parseError);
+      throw new Error(`Invalid JSON format from AI paper generation: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`);
+    }
+
+    // Validate the response structure
+    const requiredFields = ['title', 'abstract', 'introduction', 'methods', 'results', 'discussion', 'conclusion', 'citations', 'fullText'];
+    for (const field of requiredFields) {
+      if (!generatedPaper[field as keyof GeneratedPaper]) {
+        throw new Error(`Missing required field '${field}' in generated paper`);
+      }
+    }
+
+    return generatedPaper;
+  } catch (error) {
+    console.error("Error generating full paper:", error);
+    throw new Error(`Failed to generate research paper: ${error instanceof Error ? error.message : "Unknown error"}`);
+  }
+}

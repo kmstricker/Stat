@@ -146,6 +146,7 @@ model User {
     accounts      Account[]
     sessions      Session[]
     cases         Case[]
+    papers        Paper[]
 }
 
     model VerificationToken {
@@ -167,4 +168,27 @@ model User {
 
         @@index([pValue])
         @@index([createdAt])
+    }
+
+    model Paper {
+        id              String   @id @default(cuid())
+        title           String?
+        abstract        String?
+        introduction    String?
+        methods         String?
+        results         String?
+        discussion      String?
+        conclusion      String?
+        citations       String?
+        citationFormat  String   // APA, MLA, NLM, AMA
+        fullText        String   @db.Text
+        correlationIds  String[] // Array of correlation IDs used
+        createdAt       DateTime @default(now())
+        updatedAt       DateTime @updatedAt
+
+        createdBy       User?    @relation(fields: [createdById], references: [id])
+        createdById     String?
+
+        @@index([createdAt])
+        @@index([citationFormat])
     }

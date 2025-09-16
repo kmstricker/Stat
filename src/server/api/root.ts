@@ -1,6 +1,7 @@
 import { postRouter } from "~/server/api/routers/post";
 import { caseRouter } from "~/server/api/routers/case";
 import { correlationRouter } from "~/server/api/routers/correlation";
+import { paperRouter } from "~/server/api/routers/paper";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -12,6 +13,7 @@ export const appRouter = createTRPCRouter({
   post: postRouter,
   case: caseRouter,
   correlation: correlationRouter,
+  paper: paperRouter,
 });
 
 // export type definition of API
