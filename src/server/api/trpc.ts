@@ -13,7 +13,8 @@ import { type Session } from "next-auth";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import { auth } from "~/server/auth";
+import { getServerSession } from "next-auth";
+import { authOptions } from "~/server/auth";
 import { db } from "~/server/db";
 
 /**
@@ -54,9 +55,8 @@ const createInnerTRPCContext = (opts: CreateContextOptions) => {
 export const createTRPCContext = async (opts: { req: NextRequest }) => {
   const { req } = opts;
 
-  // For now, we'll skip authentication in Phase 1
-  // TODO: Implement proper App Router authentication in future phases
-  const session: Session | null = null;
+  // Get session from NextAuth for App Router
+  const session = await getServerSession(authOptions);
 
   return createInnerTRPCContext({
     session,

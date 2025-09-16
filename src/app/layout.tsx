@@ -9,6 +9,7 @@
 
 import { Inter } from "next/font/google";
 import { TRPCProvider } from "~/components/providers/TRPCProvider";
+import { SessionProvider } from "~/components/providers/SessionProvider";
 import "~/styles/globals.css";
 
 const inter = Inter({
@@ -30,9 +31,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className={inter.className}>
-        <TRPCProvider>
-          {children}
-        </TRPCProvider>
+        <SessionProvider>
+          <TRPCProvider>
+            {children}
+          </TRPCProvider>
+        </SessionProvider>
       </body>
     </html>
   );

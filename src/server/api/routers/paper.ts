@@ -8,8 +8,9 @@
  */
 
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, publicProcedure, protectedProcedure } from "~/server/api/trpc";
 import { generateFullPaper } from "~/server/services/ai.service";
+import { createGoogleDoc } from "~/server/services/googleDocs.service";
 
 /**
  * Input validation schema for paper generation
@@ -243,14 +244,21 @@ export const paperRouter = createTRPCRouter({
   /**
    * Exports a paper to Google Docs
    * Creates a new Google Doc with the paper content in the user's Drive
+   * Requires user authentication with Google OAuth
    * 
    * @param paperId - The ID of the paper to export
    * @returns Promise<{success: boolean, documentUrl?: string, message: string}>
    */
-  exportToGoogleDocs: publicProcedure
+  exportToGoogleDocs: protectedProcedure
     .input(exportToGoogleDocsInputSchema)
     .mutation(async ({ ctx, input }) => {
       try {
+        // Check if user has Google access token
+        const session = ctx.session;
+        if (!session?.accessToken) {
+          throw new Error("Google authentication required. Please sign in with Google to export to Docs.");
+        }
+
         // Fetch the paper from database
         const paper = await ctx.db.paper.findUnique({
           where: { id: input.paperId },
@@ -266,27 +274,21 @@ export const paperRouter = createTRPCRouter({
           throw new Error("Paper not found");
         }
 
-        // TODO: Implement Google Docs API integration
-        // For now, return a placeholder response
-        // This will be implemented with Google OAuth and Docs API
-        
         console.log("Exporting paper to Google Docs:", {
           paperId: paper.id,
           title: paper.title,
           contentLength: paper.fullText.length,
+          userId: session.user.id,
         });
 
-        // Placeholder implementation - in real implementation:
-        // 1. Authenticate user with Google OAuth
-        // 2. Create new Google Doc using Google Docs API
-        // 3. Insert paper content with proper formatting
-        // 4. Return document URL
-        
-        return {
-          success: true,
-          message: "Google Docs export feature is coming soon! For now, please use the copy/download options.",
-          // documentUrl: "https://docs.google.com/document/d/..." // Will be returned in real implementation
-        };
+        // Use Google Docs service to create the document
+        const result = await createGoogleDoc(session.accessToken, {
+          title: paper.title || undefined,
+          fullText: paper.fullText,
+          citationFormat: paper.citationFormat,
+        });
+
+        return result;
       } catch (error) {
         console.error("Error exporting to Google Docs:", error);
         throw new Error(
