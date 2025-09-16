@@ -25,7 +25,6 @@ export default function DashboardPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [lastUploadedCase, setLastUploadedCase] = useState<string>("");
-  const [isUpdatingSummary, setIsUpdatingSummary] = useState(false);
 
   // Export mutation for Google Sheets functionality
   const exportMutation = api.case.exportToGoogleSheet.useMutation({
@@ -46,18 +45,12 @@ export default function DashboardPage() {
   const handleUploadSuccess = (caseId: string) => {
     setLastUploadedCase(caseId);
     setShowSuccessMessage(true);
-    setIsUpdatingSummary(true); // Show progress indicator
     setRefreshKey(prev => prev + 1); // Force refresh of DataInfographic
     
     // Hide success message after 5 seconds
     setTimeout(() => {
       setShowSuccessMessage(false);
     }, 5000);
-    
-    // Hide progress indicator after data should be updated (3 seconds)
-    setTimeout(() => {
-      setIsUpdatingSummary(false);
-    }, 3000);
   };
 
   /**
@@ -65,13 +58,7 @@ export default function DashboardPage() {
    * Refreshes the data infographic when a case is deleted
    */
   const handleCaseDeleted = () => {
-    setIsUpdatingSummary(true); // Show progress indicator
     setRefreshKey(prev => prev + 1); // Force refresh of DataInfographic
-    
-    // Hide progress indicator after data should be updated (2 seconds)
-    setTimeout(() => {
-      setIsUpdatingSummary(false);
-    }, 2000);
   };
 
   /**
@@ -191,21 +178,6 @@ export default function DashboardPage() {
         <section className="mb-12">
           <CaseManager onCaseDeleted={handleCaseDeleted} />
         </section>
-
-        {/* Progress Indicator for Data Summary Update */}
-        {isUpdatingSummary && (
-          <section className="mb-8">
-            <div className="bg-surface rounded-lg p-6 border border-primary/20">
-              <div className="flex items-center justify-center gap-3">
-                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-text-primary font-medium">Updating case data summary...</p>
-              </div>
-              <div className="mt-3 w-full bg-border rounded-full h-2">
-                <div className="bg-primary h-2 rounded-full animate-pulse" style={{ width: '70%' }}></div>
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* Data Summary Section */}
         <section>
