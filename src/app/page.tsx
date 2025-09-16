@@ -22,8 +22,8 @@ export default function HomePage() {
           <span className="text-primary">Stat</span>
         </h1>
         <p className="text-xl text-text-secondary text-center max-w-2xl">
-          AI-powered veterinary data analysis and research platform. 
-          Upload medical records, extract insights, and generate research papers.
+          <span className="text-primary font-medium">AI-powered</span> veterinary data analysis and research platform. 
+          Upload medical records, <span className="text-primary font-medium">extract insights</span>, and generate research papers.
         </p>
         <div className="flex gap-4">
           <Link

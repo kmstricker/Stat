@@ -132,7 +132,7 @@ export function DataInfographic({ onExportClick, onAnalysisClick }: DataInfograp
       {/* Header */}
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-text-primary mb-2">
-          Case Data Summary
+          Case Data <span className="text-primary">Summary</span>
         </h2>
         <p className="text-text-secondary max-w-2xl mx-auto">
           {summary.aiSummary}
@@ -158,17 +158,17 @@ export function DataInfographic({ onExportClick, onAnalysisClick }: DataInfograp
         />
       </div>
 
-      {/* Species Distribution */}
-      {summary.totalCases > 0 && (
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-text-primary mb-4">
-            Species Distribution
-          </h3>
-          <div className="bg-background rounded-lg p-6 border border-border">
-            <SpeciesChart />
+        {/* Species Distribution */}
+        {summary.totalCases > 0 && (
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold text-text-primary mb-4">
+              <span className="text-primary">Species</span> Distribution
+            </h3>
+            <div className="bg-background rounded-lg p-6 border border-primary/20">
+              <SpeciesChart />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
