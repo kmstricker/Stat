@@ -12,7 +12,7 @@
 import React, { useState } from "react";
 import { FileUploader } from "~/components/features/FileUploader";
 import { DataInfographic } from "~/components/features/DataInfographic";
-import { api } from "~/utils/api";
+import { api } from "~/components/providers/TRPCProvider";
 
 /**
  * Dashboard page component

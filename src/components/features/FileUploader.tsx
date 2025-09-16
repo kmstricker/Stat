@@ -10,7 +10,7 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
-import { api } from "~/utils/api";
+import { api } from "~/components/providers/TRPCProvider";
 import { Button } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
 

@@ -10,7 +10,7 @@
 "use client";
 
 import React from "react";
-import { api } from "~/utils/api";
+import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
 
