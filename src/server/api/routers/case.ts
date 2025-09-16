@@ -66,7 +66,7 @@ export const caseRouter = createTRPCRouter({
             treatment: parsedData.case.treatment,
             outcome: parsedData.case.outcome,
             patientId: patient?.id,
-            createdById: "temp-user-id", // TODO: Replace with actual user ID when auth is implemented
+            createdById: "anonymous-user", // TODO: Replace with actual user ID when auth is implemented
           },
         });
 
