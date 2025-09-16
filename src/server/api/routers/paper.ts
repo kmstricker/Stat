@@ -81,7 +81,12 @@ export const paperRouter = createTRPCRouter({
         console.log("Found correlation IDs:", correlations.map(c => c.id));
 
         if (correlations.length === 0) {
-          throw new Error(`No correlations found with the provided IDs. Requested: ${input.correlationIds.join(', ')}, Available: ${allCorrelations.map(c => c.id).join(', ')}`);
+          // If no correlations found, it might be because they were cleared by a new analysis
+          // Let's provide a helpful error message
+          const errorMsg = allCorrelations.length === 0 
+            ? "No correlations exist in the database. Please run statistical analysis first."
+            : `No correlations found with the provided IDs. This usually happens when statistical analysis was run after you selected correlations, which clears the previous results. Please go back to the dashboard, run analysis again, and select new correlations. Requested: ${input.correlationIds.join(', ')}, Available: ${allCorrelations.map(c => c.id).join(', ')}`;
+          throw new Error(errorMsg);
         }
 
         // Generate the full paper using AI service

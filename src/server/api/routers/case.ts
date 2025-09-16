@@ -304,6 +304,8 @@ export const caseRouter = createTRPCRouter({
       const analysisResult = await findCorrelationsInData(ctx.db);
       
       // Clear existing correlations to avoid duplicates
+      // Note: This will invalidate any correlation IDs currently being used for paper generation
+      // TODO: In future versions, consider keeping correlations with a timestamp/version system
       await ctx.db.correlation.deleteMany({});
       
       // Save new correlations to database
