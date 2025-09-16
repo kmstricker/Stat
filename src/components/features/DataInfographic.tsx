@@ -32,7 +32,7 @@ interface DataInfographicProps {
  */
 export function DataInfographic({ onExportClick, onAnalysisClick }: DataInfographicProps) {
   // Fetch summary data using tRPC
-  const { data: summary, isLoading, error } = api.case.getSummary.useQuery();
+  const { data: summary, isLoading, error, isFetching } = api.case.getSummary.useQuery();
 
   if (isLoading) {
     return (
@@ -128,12 +128,24 @@ export function DataInfographic({ onExportClick, onAnalysisClick }: DataInfograp
   };
 
   return (
-    <div className="bg-surface rounded-lg p-8 border border-border">
+    <div className="bg-surface rounded-lg p-8 border border-primary/20 relative overflow-hidden">
+      {/* Loading Progress Bar */}
+      {isFetching && (
+        <div className="absolute top-0 left-0 right-0 h-1 bg-primary/20">
+          <div className="h-full bg-primary animate-pulse"></div>
+        </div>
+      )}
+      
       {/* Header */}
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-text-primary mb-2">
-          Case Data <span className="text-primary">Summary</span>
-        </h2>
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <h2 className="text-2xl font-bold text-text-primary">
+            Case Data <span className="text-primary">Summary</span>
+          </h2>
+          {isFetching && (
+            <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+          )}
+        </div>
         <p className="text-text-secondary max-w-2xl mx-auto">
           {summary.aiSummary}
         </p>

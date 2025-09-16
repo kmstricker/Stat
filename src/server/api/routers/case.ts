@@ -177,6 +177,62 @@ export const caseRouter = createTRPCRouter({
   }),
 
   /**
+   * Retrieves all uploaded cases with basic information
+   * Used for case management and deletion interface
+   */
+  getAllCases: publicProcedure.query(async ({ ctx }) => {
+    try {
+      const cases = await ctx.db.case.findMany({
+        select: {
+          id: true,
+          fileName: true,
+          species: true,
+          breed: true,
+          diagnosis: true,
+          uploadedAt: true,
+        },
+        orderBy: {
+          uploadedAt: "desc",
+        },
+      });
+
+      return {
+        success: true,
+        cases,
+        totalCount: cases.length,
+      };
+    } catch (error) {
+      console.error("Error in getAllCases:", error);
+      throw new Error("Failed to retrieve cases");
+    }
+  }),
+
+  /**
+   * Deletes a specific case by ID
+   * Removes the case and all associated data from the database
+   */
+  deleteCase: publicProcedure
+    .input(z.object({ caseId: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Delete the case (bloodwork panels will be deleted automatically due to cascade)
+        await ctx.db.case.delete({
+          where: {
+            id: input.caseId,
+          },
+        });
+
+        return {
+          success: true,
+          message: "Case deleted successfully",
+        };
+      } catch (error) {
+        console.error("Error in deleteCase:", error);
+        throw new Error("Failed to delete case");
+      }
+    }),
+
+  /**
    * Exports all case data for Google Sheets integration
    * Returns raw data that can be formatted for export
    */

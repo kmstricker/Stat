@@ -16,22 +16,72 @@ import Link from "next/link";
  */
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16">
-        <h1 className="text-5xl font-extrabold tracking-tight text-text-primary sm:text-[5rem]">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-20 left-20 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-20 right-20 w-40 h-40 bg-primary/5 rounded-full blur-3xl"></div>
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+      
+      <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 relative">
+        {/* Logo/Icon */}
+        <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+          <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        
+        <h1 className="text-5xl font-extrabold tracking-tight text-text-primary sm:text-[5rem] text-center">
           <span className="text-primary">Stat</span>
         </h1>
+        
         <p className="text-xl text-text-secondary text-center max-w-2xl">
           <span className="text-primary font-medium">AI-powered</span> veterinary data analysis and research platform. 
           Upload medical records, <span className="text-primary font-medium">extract insights</span>, and generate research papers.
         </p>
+        
         <div className="flex gap-4">
           <Link
-            className="flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-white font-medium hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-white font-medium hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
             href="/dashboard"
           >
-            Get Started →
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+            Get Started
           </Link>
+        </div>
+        
+        {/* Feature highlights */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 max-w-4xl">
+          <div className="text-center p-6 bg-surface rounded-xl border border-primary/20">
+            <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+              <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <h3 className="font-semibold text-text-primary mb-2">Smart Upload</h3>
+            <p className="text-text-secondary text-sm">AI automatically extracts data from medical records</p>
+          </div>
+          
+          <div className="text-center p-6 bg-surface rounded-xl border border-primary/20">
+            <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+              <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 className="font-semibold text-text-primary mb-2">Data Analysis</h3>
+            <p className="text-text-secondary text-sm">Statistical insights and correlation detection</p>
+          </div>
+          
+          <div className="text-center p-6 bg-surface rounded-xl border border-primary/20">
+            <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+              <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 className="font-semibold text-text-primary mb-2">Research Papers</h3>
+            <p className="text-text-secondary text-sm">Generate publication-ready research documents</p>
+          </div>
         </div>
       </div>
     </main>

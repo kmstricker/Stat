@@ -12,6 +12,7 @@
 import React, { useState } from "react";
 import { FileUploader } from "~/components/features/FileUploader";
 import { DataInfographic } from "~/components/features/DataInfographic";
+import { CaseManager } from "~/components/features/CaseManager";
 import { api } from "~/components/providers/TRPCProvider";
 
 /**
@@ -53,6 +54,14 @@ export default function DashboardPage() {
   };
 
   /**
+   * Handles case deletion
+   * Refreshes the data infographic when a case is deleted
+   */
+  const handleCaseDeleted = () => {
+    setRefreshKey(prev => prev + 1); // Force refresh of DataInfographic
+  };
+
+  /**
    * Handles upload errors
    */
   const handleUploadError = (error: string) => {
@@ -78,16 +87,28 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-surface border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <header className="bg-surface border-b-4 border-primary/20 relative overflow-hidden">
+        {/* Background accent */}
+        <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-primary/5 to-transparent"></div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-text-primary">
-                <span className="text-primary">Stat</span> Dashboard
-              </h1>
-              <p className="text-text-secondary mt-1">
-                AI-powered veterinary data analysis and research platform
-              </p>
+            <div className="flex items-center gap-4">
+              {/* Logo/Icon */}
+              <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              
+              <div>
+                <h1 className="text-3xl font-bold text-text-primary">
+                  <span className="text-primary">Stat</span> Dashboard
+                </h1>
+                <p className="text-text-secondary mt-1">
+                  <span className="text-primary font-medium">AI-powered</span> veterinary data analysis and research platform
+                </p>
+              </div>
             </div>
             
             {/* Navigation with enhanced accent colors */}
@@ -130,21 +151,39 @@ export default function DashboardPage() {
         )}
 
         {/* Upload Section */}
-        <section className="mb-12">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-semibold text-text-primary mb-2">
-              Upload Medical Record
-            </h2>
-            <p className="text-text-secondary max-w-2xl mx-auto">
-              Upload a markdown file containing veterinary case data. Our <span className="text-primary font-medium">AI will automatically 
-              extract and structure</span> the information for analysis.
-            </p>
-          </div>
+        <section className="mb-12 relative">
+          {/* Background decoration */}
+          <div className="absolute -top-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-xl"></div>
+          <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-primary/5 rounded-full blur-2xl"></div>
           
-          <FileUploader 
-            onUploadSuccess={handleUploadSuccess}
-            onUploadError={handleUploadError}
-          />
+          <div className="relative bg-surface rounded-2xl p-8 border border-primary/20 shadow-lg">
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-semibold text-text-primary">
+                  Upload Medical Record
+                </h2>
+              </div>
+              <p className="text-text-secondary max-w-2xl mx-auto">
+                Upload a markdown file containing veterinary case data. Our <span className="text-primary font-medium">AI will automatically 
+                extract and structure</span> the information for analysis.
+              </p>
+            </div>
+            
+            <FileUploader 
+              onUploadSuccess={handleUploadSuccess}
+              onUploadError={handleUploadError}
+            />
+          </div>
+        </section>
+
+        {/* Case Management Section */}
+        <section className="mb-12">
+          <CaseManager onCaseDeleted={handleCaseDeleted} />
         </section>
 
         {/* Data Summary Section */}
