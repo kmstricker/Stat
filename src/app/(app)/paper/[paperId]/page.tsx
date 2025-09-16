@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
+import { PaperEditor } from "~/components/features/PaperEditor";
 
 /**
  * Props interface for the paper page
@@ -35,6 +36,7 @@ interface PaperPageProps {
 export default function PaperPage({ params }: PaperPageProps) {
   const router = useRouter();
   const [showFullText, setShowFullText] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   
   // Unwrap params using React.use() for Next.js 15 compatibility
   const { paperId } = use(params);
@@ -42,6 +44,22 @@ export default function PaperPage({ params }: PaperPageProps) {
   // Fetch paper data
   const { data: paper, isLoading, error } = api.paper.getById.useQuery({
     paperId,
+  });
+
+  // Google Docs export mutation
+  const exportToGoogleDocsMutation = api.paper.exportToGoogleDocs.useMutation({
+    onSuccess: (data) => {
+      if (data.documentUrl) {
+        window.open(data.documentUrl, '_blank');
+        alert("Paper successfully exported to Google Docs!");
+      } else {
+        alert("Paper exported successfully!");
+      }
+    },
+    onError: (error) => {
+      console.error("Export failed:", error);
+      alert(`Failed to export to Google Docs: ${error.message}`);
+    },
   });
 
   /**
@@ -74,6 +92,17 @@ export default function PaperPage({ params }: PaperPageProps) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  /**
+   * Handles Google Docs export
+   */
+  const handleExportToGoogleDocs = () => {
+    if (!paper) return;
+    
+    exportToGoogleDocsMutation.mutate({
+      paperId: paper.id,
+    });
   };
 
   /**
@@ -161,14 +190,17 @@ export default function PaperPage({ params }: PaperPageProps) {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* View Toggle */}
         <div className="mb-6 flex justify-center">
           <div className="bg-surface rounded-lg p-1 border border-border">
             <button
-              onClick={() => setShowFullText(false)}
+              onClick={() => {
+                setIsEditing(false);
+                setShowFullText(false);
+              }}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                !showFullText
+                !isEditing && !showFullText
                   ? 'bg-primary text-white'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
@@ -176,21 +208,47 @@ export default function PaperPage({ params }: PaperPageProps) {
               Structured View
             </button>
             <button
-              onClick={() => setShowFullText(true)}
+              onClick={() => {
+                setIsEditing(false);
+                setShowFullText(true);
+              }}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                showFullText
+                !isEditing && showFullText
                   ? 'bg-primary text-white'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               Full Text
             </button>
+            <button
+              onClick={() => {
+                setIsEditing(true);
+                setShowFullText(false);
+              }}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                isEditing
+                  ? 'bg-primary text-white'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              Edit Paper
+            </button>
           </div>
         </div>
 
         {/* Paper Content */}
-        <div className="bg-white rounded-lg shadow-sm border border-border">
-          {showFullText ? (
+        {isEditing ? (
+          /* Editor View */
+          <PaperEditor
+            paperId={paperId}
+            initialContent={paper.fullText}
+            title={paper.title}
+            onExportToGoogleDocs={handleExportToGoogleDocs}
+            isExporting={exportToGoogleDocsMutation.isPending}
+          />
+        ) : (
+          <div className="bg-white rounded-lg shadow-sm border border-border">
+            {showFullText ? (
             /* Full Text View */
             <div className="p-8">
               <pre className="whitespace-pre-wrap font-serif text-text-primary leading-relaxed">
@@ -294,14 +352,17 @@ export default function PaperPage({ params }: PaperPageProps) {
               )}
             </div>
           )}
-        </div>
+          </div>
+        )}
 
         {/* Action Buttons */}
-        <div className="mt-8 flex justify-center gap-4">
-          <PrimaryButton onClick={() => router.push('/dashboard')}>
-            Generate Another Paper
-          </PrimaryButton>
-        </div>
+        {!isEditing && (
+          <div className="mt-8 flex justify-center gap-4">
+            <PrimaryButton onClick={() => router.push('/dashboard')}>
+              Generate Another Paper
+            </PrimaryButton>
+          </div>
+        )}
       </main>
     </div>
   );

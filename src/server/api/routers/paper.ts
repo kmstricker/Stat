@@ -37,6 +37,21 @@ const getPaperInputSchema = z.object({
 });
 
 /**
+ * Input validation schema for updating paper content
+ */
+const updateContentInputSchema = z.object({
+  paperId: z.string().cuid(),
+  content: z.string().min(1, "Paper content cannot be empty"),
+});
+
+/**
+ * Input validation schema for Google Docs export
+ */
+const exportToGoogleDocsInputSchema = z.object({
+  paperId: z.string().cuid(),
+});
+
+/**
  * Paper router containing all paper-related tRPC procedures
  */
 export const paperRouter = createTRPCRouter({
@@ -181,4 +196,102 @@ export const paperRouter = createTRPCRouter({
       throw new Error("Failed to retrieve papers from database");
     }
   }),
+
+  /**
+   * Updates the content of an existing paper
+   * Allows users to edit and save changes to generated papers
+   * 
+   * @param paperId - The ID of the paper to update
+   * @param content - The new content for the paper
+   * @returns Promise<{success: boolean, message: string}>
+   */
+  updateContent: publicProcedure
+    .input(updateContentInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check if paper exists
+        const existingPaper = await ctx.db.paper.findUnique({
+          where: { id: input.paperId },
+          select: { id: true },
+        });
+
+        if (!existingPaper) {
+          throw new Error("Paper not found");
+        }
+
+        // Update the paper content
+        await ctx.db.paper.update({
+          where: { id: input.paperId },
+          data: {
+            fullText: input.content,
+            updatedAt: new Date(),
+          },
+        });
+
+        return {
+          success: true,
+          message: "Paper content updated successfully",
+        };
+      } catch (error) {
+        console.error("Error updating paper content:", error);
+        throw new Error(
+          error instanceof Error ? error.message : "Failed to update paper content"
+        );
+      }
+    }),
+
+  /**
+   * Exports a paper to Google Docs
+   * Creates a new Google Doc with the paper content in the user's Drive
+   * 
+   * @param paperId - The ID of the paper to export
+   * @returns Promise<{success: boolean, documentUrl?: string, message: string}>
+   */
+  exportToGoogleDocs: publicProcedure
+    .input(exportToGoogleDocsInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Fetch the paper from database
+        const paper = await ctx.db.paper.findUnique({
+          where: { id: input.paperId },
+          select: {
+            id: true,
+            title: true,
+            fullText: true,
+            citationFormat: true,
+          },
+        });
+
+        if (!paper) {
+          throw new Error("Paper not found");
+        }
+
+        // TODO: Implement Google Docs API integration
+        // For now, return a placeholder response
+        // This will be implemented with Google OAuth and Docs API
+        
+        console.log("Exporting paper to Google Docs:", {
+          paperId: paper.id,
+          title: paper.title,
+          contentLength: paper.fullText.length,
+        });
+
+        // Placeholder implementation - in real implementation:
+        // 1. Authenticate user with Google OAuth
+        // 2. Create new Google Doc using Google Docs API
+        // 3. Insert paper content with proper formatting
+        // 4. Return document URL
+        
+        return {
+          success: true,
+          message: "Google Docs export feature is coming soon! For now, please use the copy/download options.",
+          // documentUrl: "https://docs.google.com/document/d/..." // Will be returned in real implementation
+        };
+      } catch (error) {
+        console.error("Error exporting to Google Docs:", error);
+        throw new Error(
+          error instanceof Error ? error.message : "Failed to export to Google Docs"
+        );
+      }
+    }),
 });
