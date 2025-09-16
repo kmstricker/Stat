@@ -136,7 +136,7 @@ export default function DashboardPage() {
         {/* Background accent */}
         <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-primary/5 to-transparent"></div>
         
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative">
+        <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-4 sm:py-6 relative">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
             <div className="flex items-center gap-4">
               <div>
@@ -149,27 +149,18 @@ export default function DashboardPage() {
               </div>
             </div>
             
-            {/* Navigation with enhanced accent colors */}
-            <nav className="hidden md:flex space-x-8">
-              <a href="#" className="text-primary font-medium border-b-2 border-primary pb-1">
+            {/* Current Page Indicator */}
+            <div className="hidden md:flex">
+              <span className="text-primary font-medium border-b-2 border-primary pb-1">
                 Dashboard
-              </a>
-              <a href="#" className="text-text-secondary hover:text-primary transition-colors hover:border-b-2 hover:border-primary pb-1">
-                Cases
-              </a>
-              <a href="#" className="text-text-secondary hover:text-primary transition-colors hover:border-b-2 hover:border-primary pb-1">
-                Analysis
-              </a>
-              <a href="#" className="text-text-secondary hover:text-primary transition-colors hover:border-b-2 hover:border-primary pb-1">
-                Papers
-              </a>
-            </nav>
+              </span>
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-6 sm:py-8">
         {/* Success Message with accent color */}
         {showSuccessMessage && (
           <div className="mb-8 bg-primary/10 border-2 border-primary rounded-lg p-4">
@@ -189,12 +180,12 @@ export default function DashboardPage() {
         )}
 
         {/* Upload Section */}
-        <section className="mb-12 relative">
+        <section className="mb-12 relative max-w-3xl mx-auto">
           {/* Background decoration */}
           <div className="absolute -top-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-xl"></div>
           <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-primary/5 rounded-full blur-2xl"></div>
           
-          <div className="relative bg-surface rounded-2xl p-8 border border-primary/20 shadow-lg">
+          <div className="relative bg-surface rounded-2xl p-10 border border-primary/20 shadow-lg">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-semibold text-text-primary mb-4">
                 Upload Medical Record
