@@ -181,10 +181,10 @@ export function FileUploader({ onUploadSuccess, onUploadError }: FileUploaderPro
     }
     
     if (dragActive) {
-      return `${baseClasses} border-primary bg-surface`;
+      return `${baseClasses} border-primary bg-primary/10`;
     }
     
-    return `${baseClasses} border-border hover:border-primary`;
+    return `${baseClasses} border-primary/20 bg-primary/5 hover:border-primary hover:bg-primary/10`;
   };
 
   return (
@@ -213,7 +213,7 @@ export function FileUploader({ onUploadSuccess, onUploadError }: FileUploaderPro
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p className="text-primary font-medium">🎉 Upload successful!</p>
+            <p className="text-primary font-medium">Upload successful!</p>
             <p className="text-text-secondary text-sm">
               Medical record has been parsed and stored
             </p>
