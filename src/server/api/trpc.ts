@@ -13,7 +13,7 @@ import { type Session } from "next-auth";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import { getServerSession } from "next-auth";
+import { getServerSession } from "next-auth/next";
 import { authOptions } from "~/server/auth";
 import { db } from "~/server/db";
 
@@ -55,8 +55,16 @@ const createInnerTRPCContext = (opts: CreateContextOptions) => {
 export const createTRPCContext = async (opts: { req: NextRequest }) => {
   const { req } = opts;
 
+  // For App Router with NextAuth v4, we need to create a mock response object
+  // This is a temporary workaround until NextAuth v5 is stable
+  const mockRes = {
+    getHeader: () => null,
+    setHeader: () => {},
+    end: () => {},
+  } as any;
+
   // Get session from NextAuth for App Router
-  const session = await getServerSession(authOptions);
+  const session = await getServerSession(req as any, mockRes, authOptions);
 
   return createInnerTRPCContext({
     session,
