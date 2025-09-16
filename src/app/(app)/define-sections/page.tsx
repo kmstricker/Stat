@@ -55,6 +55,9 @@ export default function DefineSectionsPage() {
   // Get correlation IDs from URL parameters
   const correlationIdsParam = searchParams.get('correlations');
   const correlationIds = correlationIdsParam ? correlationIdsParam.split(',') : [];
+  
+  console.log("Define sections page - correlation IDs from URL:", correlationIds);
+  console.log("URL param:", correlationIdsParam);
 
   // Form state
   const [sections, setSections] = useState<PaperSections>({
@@ -131,6 +134,12 @@ export default function DefineSectionsPage() {
       alert("No correlations selected");
       return;
     }
+
+    console.log("Generating paper with:", {
+      correlationIds,
+      citationFormat,
+      sectionsProvided: Object.keys(sections).filter(key => sections[key as keyof PaperSections]),
+    });
 
     setIsGenerating(true);
     generatePaperMutation.mutate({

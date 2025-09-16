@@ -54,6 +54,16 @@ export const paperRouter = createTRPCRouter({
     .input(generatePaperInputSchema)
     .mutation(async ({ ctx, input }) => {
       try {
+        console.log("Paper generation input:", {
+          correlationIds: input.correlationIds,
+          citationFormat: input.citationFormat,
+        });
+
+        // First, let's check if there are any correlations in the database at all
+        const allCorrelations = await ctx.db.correlation.findMany();
+        console.log("All correlations in database:", allCorrelations.length);
+        console.log("All correlation IDs:", allCorrelations.map(c => c.id));
+
         // Fetch the selected correlations from the database
         const correlations = await ctx.db.correlation.findMany({
           where: {
@@ -66,8 +76,12 @@ export const paperRouter = createTRPCRouter({
           },
         });
 
+        console.log("Found correlations:", correlations.length);
+        console.log("Requested IDs:", input.correlationIds);
+        console.log("Found correlation IDs:", correlations.map(c => c.id));
+
         if (correlations.length === 0) {
-          throw new Error("No correlations found with the provided IDs");
+          throw new Error(`No correlations found with the provided IDs. Requested: ${input.correlationIds.join(', ')}, Available: ${allCorrelations.map(c => c.id).join(', ')}`);
         }
 
         // Generate the full paper using AI service
