@@ -40,8 +40,8 @@ model Case {
     patientId       String?
     bloodworkPanels BloodworkPanel[]
     
-    createdBy   User   @relation(fields: [createdById], references: [id])
-    createdById String
+    createdBy   User?   @relation(fields: [createdById], references: [id])
+    createdById String?
 
     @@index([species])
     @@index([breed])
