@@ -13,7 +13,9 @@ import React, { useState } from "react";
 import { FileUploader } from "~/components/features/FileUploader";
 import { DataInfographic } from "~/components/features/DataInfographic";
 import { CaseManager } from "~/components/features/CaseManager";
-import { BrainLightbulbIcon } from "~/components/ui/BrainLightbulbIcon";
+import { CorrelationList } from "~/components/features/CorrelationList";
+import { BrainIcon } from "~/components/ui/BrainIcon";
+import { PrimaryButton } from "~/components/ui/Button";
 import { api } from "~/components/providers/TRPCProvider";
 
 /**
@@ -26,6 +28,8 @@ export default function DashboardPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [lastUploadedCase, setLastUploadedCase] = useState<string>("");
+  const [showCorrelations, setShowCorrelations] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   // Export mutation for Google Sheets functionality
   const exportMutation = api.case.exportToGoogleSheet.useMutation({
@@ -36,6 +40,20 @@ export default function DashboardPage() {
     },
     onError: (error) => {
       alert(`Export failed: ${error.message}`);
+    },
+  });
+
+  // Correlation analysis mutation
+  const analysisMutation = api.case.findCorrelations.useMutation({
+    onSuccess: (data) => {
+      console.log("Analysis complete:", data);
+      setIsAnalyzing(false);
+      setShowCorrelations(true);
+    },
+    onError: (error) => {
+      console.error("Analysis error:", error);
+      setIsAnalyzing(false);
+      alert(`Analysis failed: ${error.message}`);
     },
   });
 
@@ -82,7 +100,16 @@ export default function DashboardPage() {
    * Currently disabled - will be implemented in future phases
    */
   const handleAnalysisClick = () => {
-    alert("Statistical analysis feature coming in Phase 2!");
+    setIsAnalyzing(true);
+    analysisMutation.mutate();
+  };
+
+  /**
+   * Handles back navigation from correlation list
+   * Returns to the main dashboard view
+   */
+  const handleBackToAnalysis = () => {
+    setShowCorrelations(false);
   };
 
   return (
@@ -97,7 +124,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-4">
               {/* Logo/Icon */}
               <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
-                <BrainLightbulbIcon className="text-white" size={28} />
+                <BrainIcon className="text-white" size={70} />
               </div>
               
               <div>
@@ -178,13 +205,18 @@ export default function DashboardPage() {
           <CaseManager onCaseDeleted={handleCaseDeleted} />
         </section>
 
-        {/* Data Summary Section */}
+        {/* Data Summary or Correlation Analysis Section */}
         <section>
-          <DataInfographic 
-            key={refreshKey} // Force re-render when data changes
-            onExportClick={handleExportClick}
-            onAnalysisClick={handleAnalysisClick}
-          />
+          {showCorrelations ? (
+            <CorrelationList onBack={handleBackToAnalysis} />
+          ) : (
+            <DataInfographic 
+              key={refreshKey} // Force re-render when data changes
+              onExportClick={handleExportClick}
+              onAnalysisClick={handleAnalysisClick}
+              isAnalyzing={isAnalyzing}
+            />
+          )}
         </section>
 
         {/* Loading state for export */}

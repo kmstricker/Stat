@@ -7,7 +7,7 @@
  */
 
 import Link from "next/link";
-import { BrainLightbulbIcon } from "~/components/ui/BrainLightbulbIcon";
+import { BrainIcon } from "~/components/ui/BrainIcon";
 
 /**
  * Homepage component
@@ -26,7 +26,7 @@ export default function HomePage() {
       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 relative">
         {/* Logo/Icon */}
         <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
-          <BrainLightbulbIcon className="text-white" size={40} />
+          <BrainIcon className="text-white" size={100} />
         </div>
         
         <h1 className="text-5xl font-extrabold tracking-tight text-text-primary sm:text-[5rem] text-center">

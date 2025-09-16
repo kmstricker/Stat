@@ -9,7 +9,7 @@
 
 import { z } from "zod";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
-import { parseMedicalRecord, generateDataSummary } from "~/server/services/ai.service";
+import { parseMedicalRecord, generateDataSummary, findCorrelationsInData } from "~/server/services/ai.service";
 
 /**
  * Input validation schema for file upload and parsing
@@ -289,6 +289,45 @@ export const caseRouter = createTRPCRouter({
     } catch (error) {
       console.error("Error in exportToGoogleSheet:", error);
       throw new Error("Failed to export case data");
+    }
+  }),
+
+  /**
+   * Analyzes all case data to find statistically significant correlations
+   * Uses AI to identify meaningful relationships between variables
+   * 
+   * @returns Promise<{success: boolean, correlationsFound: number, message: string}>
+   */
+  findCorrelations: publicProcedure.mutation(async ({ ctx }) => {
+    try {
+      // Use AI service to analyze data for correlations
+      const analysisResult = await findCorrelationsInData(ctx.db);
+      
+      // Clear existing correlations to avoid duplicates
+      await ctx.db.correlation.deleteMany({});
+      
+      // Save new correlations to database
+      const savedCorrelations = await Promise.all(
+        analysisResult.correlations.map(correlation =>
+          ctx.db.correlation.create({
+            data: {
+              summary: correlation.summary,
+              variable1: correlation.variable1,
+              variable2: correlation.variable2,
+              pValue: correlation.pValue,
+            },
+          })
+        )
+      );
+
+      return {
+        success: true,
+        correlationsFound: savedCorrelations.length,
+        message: `Found ${savedCorrelations.length} statistically significant correlations`,
+      };
+    } catch (error) {
+      console.error("Error finding correlations:", error);
+      throw new Error(`Failed to analyze data for correlations: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }),
 });

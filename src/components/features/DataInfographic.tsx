@@ -20,6 +20,7 @@ import { Spinner } from "~/components/ui/Spinner";
 interface DataInfographicProps {
   onExportClick?: () => void;
   onAnalysisClick?: () => void;
+  isAnalyzing?: boolean;
 }
 
 /**
@@ -30,7 +31,7 @@ interface DataInfographicProps {
  * @param onAnalysisClick - Callback for analysis button click
  * @returns JSX.Element
  */
-export function DataInfographic({ onExportClick, onAnalysisClick }: DataInfographicProps) {
+export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = false }: DataInfographicProps) {
   // Fetch summary data using tRPC
   const { data: summary, isLoading, error, isFetching } = api.case.getSummary.useQuery();
 
@@ -196,12 +197,21 @@ export function DataInfographic({ onExportClick, onAnalysisClick }: DataInfograp
         
         <PrimaryButton 
           onClick={onAnalysisClick}
-          disabled={summary.totalCases < 2} // Need at least 2 cases for meaningful analysis
+          disabled={summary.totalCases < 2 || isAnalyzing} // Need at least 2 cases for meaningful analysis
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          Initiate Statistical Analysis
+          {isAnalyzing ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              Analyzing...
+            </>
+          ) : (
+            <>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Initiate Statistical Analysis
+            </>
+          )}
         </PrimaryButton>
       </div>
 
