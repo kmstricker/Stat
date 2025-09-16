@@ -10,7 +10,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FileUploader } from "~/components/features/FileUploader";
+import { MultiFileUploader } from "~/components/features/MultiFileUploader";
 import { DataInfographic } from "~/components/features/DataInfographic";
 import { CaseManager } from "~/components/features/CaseManager";
 import { CorrelationList } from "~/components/features/CorrelationList";
@@ -58,11 +58,11 @@ export default function DashboardPage() {
   });
 
   /**
-   * Handles successful file upload
+   * Handles successful file upload(s)
    * Refreshes the data infographic and shows success message
    */
-  const handleUploadSuccess = (caseId: string) => {
-    setLastUploadedCase(caseId);
+  const handleUploadSuccess = (caseIds: string[]) => {
+    setLastUploadedCase(caseIds.length === 1 ? caseIds[0]! : `${caseIds.length} cases`);
     setShowSuccessMessage(true);
     setRefreshKey(prev => prev + 1); // Force refresh of DataInfographic
     
@@ -122,11 +122,6 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              {/* Logo/Icon */}
-              <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
-                <BrainIcon className="text-white" size={70} />
-              </div>
-              
               <div>
                 <h1 className="text-3xl font-bold text-text-primary">
                   <span className="text-primary">Stat</span> Dashboard
@@ -169,7 +164,7 @@ export default function DashboardPage() {
               </div>
               <div className="ml-3">
                 <p className="text-sm font-medium text-primary">
-                  🎉 Medical record uploaded successfully! Case ID: {lastUploadedCase}
+                  Medical record{lastUploadedCase.includes('cases') ? 's' : ''} uploaded successfully! {lastUploadedCase.includes('cases') ? lastUploadedCase : `Case ID: ${lastUploadedCase}`}
                 </p>
               </div>
             </div>
@@ -193,7 +188,7 @@ export default function DashboardPage() {
               </p>
             </div>
             
-            <FileUploader 
+            <MultiFileUploader
               onUploadSuccess={handleUploadSuccess}
               onUploadError={handleUploadError}
             />

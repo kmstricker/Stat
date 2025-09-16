@@ -17,13 +17,23 @@ import { Spinner } from "~/components/ui/Spinner";
 /**
  * Upload states for UI management
  */
-type UploadState = "idle" | "file-selected" | "uploading" | "success" | "error";
+type UploadState = "idle" | "files-selected" | "uploading" | "success" | "error";
+
+/**
+ * Upload progress tracking for individual files
+ */
+interface FileUploadProgress {
+  file: File;
+  status: "pending" | "uploading" | "success" | "error";
+  caseId?: string;
+  error?: string;
+}
 
 /**
  * Props interface for FileUploader component
  */
 interface FileUploaderProps {
-  onUploadSuccess?: (caseId: string) => void;
+  onUploadSuccess?: (caseIds: string[]) => void;
   onUploadError?: (error: string) => void;
 }
 
@@ -37,7 +47,7 @@ interface FileUploaderProps {
  */
 export function FileUploader({ onUploadSuccess, onUploadError }: FileUploaderProps) {
   const [uploadState, setUploadState] = useState<UploadState>("idle");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<FileUploadProgress[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
