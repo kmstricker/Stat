@@ -36,7 +36,7 @@ export function Logo({ size = "md", className = "" }: LogoProps) {
 
   return (
     <Image
-      src="/logo.png"
+      src="/logo2.png"
       alt="Stat - AI-powered veterinary data analysis"
       width={pixelSize}
       height={pixelSize}

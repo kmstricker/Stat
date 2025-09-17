@@ -7,6 +7,7 @@
  */
 
 import Link from "next/link";
+import Image from "next/image";
 import { Logo } from "~/components/ui/Logo";
 
 /**
@@ -26,15 +27,24 @@ export default function HomePage() {
       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 relative">
         {/* Logo and Title */}
         <div className="flex items-center gap-4 mb-4">
-          <Logo size="xl" />
+          <div className="h-32 w-32 sm:h-40 sm:w-40">
+            <Image
+              src="/logo2.png"
+              alt="Stat - AI-powered veterinary data analysis"
+              width={160}
+              height={160}
+              className="w-full h-full object-contain"
+              priority
+            />
+          </div>
           <h1 className="text-5xl font-extrabold tracking-tight text-text-primary sm:text-[5rem] text-center">
-            <span className="text-primary">Stat</span>
+            Stat
           </h1>
         </div>
         
         {/* Tagline */}
-        <p className="text-2xl font-medium text-primary text-center mb-4">
-          When you need your stats stat
+        <p className="text-4xl font-medium text-primary text-center mb-4 lowercase font-allan">
+          when you need your stats stat
         </p>
         
         <p className="text-xl text-text-secondary text-center max-w-2xl">

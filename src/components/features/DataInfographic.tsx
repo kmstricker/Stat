@@ -70,13 +70,13 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
     label, 
     subtitle 
   }: { 
-    number: number; 
+    number: number | string; 
     label: string; 
     subtitle?: string;
   }) => (
     <div className="bg-background rounded-lg p-6 border border-border text-center transition-all duration-300 hover:shadow-md hover:scale-105">
       <div className="text-3xl font-bold text-primary mb-2 animate-in fade-in duration-700">
-        {number.toLocaleString()}
+        {typeof number === 'number' ? number.toLocaleString() : number}
       </div>
       <div className="text-text-primary font-medium mb-1">
         {label}
@@ -162,14 +162,14 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
           subtitle="All uploaded records"
         />
         <StatCard 
-          number={summary.recentCases}
-          label="Recent Cases"
-          subtitle="Last 30 days"
+          number={summary.ageRange ? `${summary.ageRange.min}-${summary.ageRange.max}` : "N/A"}
+          label="Age Range"
+          subtitle="Years (min-max)"
         />
         <StatCard 
-          number={Object.keys(summary.diagnosisDistribution || {}).length}
-          label="Diagnoses"
-          subtitle="Unique diagnoses"
+          number={Object.keys(summary.speciesDistribution || {}).length}
+          label="Species/Breeds"
+          subtitle="Unique types"
         />
       </div>
 

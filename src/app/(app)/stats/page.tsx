@@ -13,6 +13,7 @@ import React from "react";
 import Link from "next/link";
 import { Logo } from "~/components/ui/Logo";
 import { CorrelationList } from "~/components/features/CorrelationList";
+import { AppNavigation } from "~/components/ui/AppNavigation";
 
 /**
  * Stats page component
@@ -43,30 +44,7 @@ export default function StatsPage() {
             </div>
             
             {/* Progressive Navigation */}
-            <nav className="flex items-center gap-6">
-              <Link 
-                href="/" 
-                className="text-text-secondary hover:text-primary transition-colors font-medium"
-              >
-                Home
-              </Link>
-              <Link 
-                href="/uploads" 
-                className="text-text-secondary hover:text-primary transition-colors font-medium"
-              >
-                Uploads
-              </Link>
-              <Link 
-                href="/cases" 
-                className="text-text-secondary hover:text-primary transition-colors font-medium"
-              >
-                Cases
-              </Link>
-              <span className="text-primary font-medium border-b-2 border-primary pb-1">
-                Stats
-              </span>
-              {/* Paper link will be added when paper is generated */}
-            </nav>
+            <AppNavigation currentPage="stats" />
           </div>
         </div>
       </header>

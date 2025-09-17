@@ -12,11 +12,15 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 import { api } from "~/components/providers/TRPCProvider";
 import { TextArea } from "~/components/ui/TextArea";
 import { Dropdown } from "~/components/ui/Dropdown";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
+import { useNavigation } from "~/components/providers/NavigationProvider";
+import { AppNavigation } from "~/components/ui/AppNavigation";
+import { Logo } from "~/components/ui/Logo";
 
 /**
  * Form data interface for paper sections
@@ -51,6 +55,7 @@ const citationFormats = [
 export default function DefineSectionsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { updateNavigation } = useNavigation();
   
   // Get correlation IDs from URL parameters
   const correlationIdsParam = searchParams.get('correlations');
@@ -84,11 +89,13 @@ export default function DefineSectionsPage() {
   const generatePaperMutation = api.paper.generate.useMutation({
     onSuccess: (data) => {
       setIsGenerating(false);
+      updateNavigation({ hasPaper: true, currentPaperId: data.paperId }); // Update navigation state
+      toast.success("Paper generated successfully!");
       router.push(`/paper/${data.paperId}`);
     },
     onError: (error) => {
       setIsGenerating(false);
-      alert(`Failed to generate paper: ${error.message}`);
+      toast.error(`Failed to generate paper: ${error.message}`);
     },
   });
 
@@ -173,9 +180,9 @@ export default function DefineSectionsPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-text-primary mb-4">No Correlations Selected</h1>
-          <p className="text-text-secondary mb-6">Please select correlations from the dashboard first.</p>
-          <SecondaryButton onClick={() => router.push('/dashboard')}>
-            Back to Dashboard
+          <p className="text-text-secondary mb-6">Please select correlations from the stats page first.</p>
+          <SecondaryButton onClick={() => router.push('/stats')}>
+            Back to Stats
           </SecondaryButton>
         </div>
       </div>
@@ -201,8 +208,8 @@ export default function DefineSectionsPage() {
           <p className="text-text-secondary mb-6">
             {correlationsError?.message || "Selected correlations could not be found."}
           </p>
-          <SecondaryButton onClick={() => router.push('/dashboard')}>
-            Back to Dashboard
+          <SecondaryButton onClick={() => router.push('/stats')}>
+            Back to Stats
           </SecondaryButton>
         </div>
       </div>
@@ -212,25 +219,31 @@ export default function DefineSectionsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-surface border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-text-primary">
-                Define Paper Sections
-              </h1>
-              <p className="text-text-secondary mt-1">
-                Customize your research paper content and select citation format
-              </p>
+      <header className="bg-surface border-b-4 border-primary/20 relative overflow-hidden">
+        {/* Background accent */}
+        <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-primary/5 to-transparent"></div>
+        
+        <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-4 sm:py-6 relative">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
+            <div className="flex items-center gap-4">
+              <Logo size="lg" />
+              <div>
+                <h1 className="text-3xl font-bold text-text-primary">
+                  <span className="text-primary">Stat</span> Paper Setup
+                </h1>
+                <p className="text-text-secondary">
+                  Define Paper Sections
+                </p>
+              </div>
             </div>
-            <SecondaryButton onClick={() => router.push('/dashboard')}>
-              Back to Dashboard
-            </SecondaryButton>
+            
+            {/* Progressive Navigation */}
+            <AppNavigation />
           </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-6 sm:py-8">
         {/* Selected Correlations */}
         <section className="mb-8">
           <h2 className="text-lg font-semibold text-text-primary mb-4">

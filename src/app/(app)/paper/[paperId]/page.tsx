@@ -12,11 +12,14 @@
 
 import React, { useState, use } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Spinner } from "~/components/ui/Spinner";
 import { PaperEditor } from "~/components/features/PaperEditor";
+import { Logo } from "~/components/ui/Logo";
+import { AppNavigation } from "~/components/ui/AppNavigation";
 
 /**
  * Props interface for the paper page
@@ -158,37 +161,26 @@ export default function PaperPage({ params }: PaperPageProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-surface border-b border-border sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex-1 min-w-0">
-              <h1 className="text-xl font-bold text-text-primary truncate">
-                {paper.title || "Generated Research Paper"}
-              </h1>
-              <p className="text-sm text-text-secondary">
-                Generated on {formatDate(paper.createdAt)} • {paper.citationFormat} format
-              </p>
+      <header className="bg-surface border-b-4 border-primary/20 relative overflow-hidden">
+        {/* Background accent */}
+        <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-primary/5 to-transparent"></div>
+        
+        <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-4 sm:py-6 relative">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
+            <div className="flex items-center gap-4">
+              <Logo size="lg" />
+              <div>
+                <h1 className="text-3xl font-bold text-text-primary">
+                  <span className="text-primary">Stat</span> Paper
+                </h1>
+                <p className="text-text-secondary">
+                  {paper.title || "Generated Research Paper"}
+                </p>
+              </div>
             </div>
             
-            <div className="flex items-center gap-3 ml-4">
-              <SecondaryButton onClick={handleCopyToClipboard}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                Copy
-              </SecondaryButton>
-              
-              <SecondaryButton onClick={handleDownload}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Download
-              </SecondaryButton>
-              
-              <SecondaryButton onClick={() => router.push('/dashboard')}>
-                Dashboard
-              </SecondaryButton>
-            </div>
+            {/* Progressive Navigation */}
+            <AppNavigation currentPage="paper" />
           </div>
         </div>
       </header>
@@ -358,14 +350,6 @@ export default function PaperPage({ params }: PaperPageProps) {
           </div>
         )}
 
-        {/* Action Buttons */}
-        {!isEditing && (
-          <div className="mt-8 flex justify-center gap-4">
-            <PrimaryButton onClick={() => router.push('/dashboard')}>
-              Generate Another Paper
-            </PrimaryButton>
-          </div>
-        )}
       </main>
     </div>
   );

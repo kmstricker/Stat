@@ -3,6 +3,7 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-allan: var(--font-allan), serif;
   
   /* Stat Application Color Palette */
   --color-primary: #00a9be;
@@ -44,4 +45,9 @@
   --spacing-48: 6rem;
   --spacing-56: 7rem;
   --spacing-64: 8rem;
+}
+
+/* Custom font classes */
+.font-allan {
+  font-family: var(--font-allan);
 }

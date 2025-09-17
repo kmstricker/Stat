@@ -171,17 +171,28 @@ export const caseRouter = createTRPCRouter({
         {} as Record<string, number>
       );
 
-      // Get recent cases count (last 30 days)
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      
-      const recentCases = await ctx.db.case.count({
+      // Get age range from cases
+      const ageData = await ctx.db.case.findMany({
+        select: {
+          age: true,
+        },
         where: {
-          uploadedAt: {
-            gte: thirtyDaysAgo,
+          age: {
+            not: null,
           },
         },
       });
+
+      let ageRange = null;
+      if (ageData.length > 0) {
+        const ages = ageData.map(c => c.age!).filter(age => age > 0);
+        if (ages.length > 0) {
+          ageRange = {
+            min: Math.min(...ages),
+            max: Math.max(...ages),
+          };
+        }
+      }
 
       // Generate AI summary if we have data
       let aiSummary = "No cases uploaded yet. Start by uploading your first medical record.";
@@ -191,7 +202,7 @@ export const caseRouter = createTRPCRouter({
 
       return {
         totalCases,
-        recentCases,
+        ageRange,
         speciesDistribution,
         diagnosisDistribution,
         aiSummary,

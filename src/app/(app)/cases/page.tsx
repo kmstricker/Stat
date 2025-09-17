@@ -10,7 +10,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -19,6 +19,8 @@ import { CaseManager } from "~/components/features/CaseManager";
 import { DataInfographic } from "~/components/features/DataInfographic";
 import { CorrelationList } from "~/components/features/CorrelationList";
 import { Logo } from "~/components/ui/Logo";
+import { AppNavigation } from "~/components/ui/AppNavigation";
+import { useNavigation } from "~/components/providers/NavigationProvider";
 
 /**
  * Cases page component
@@ -30,11 +32,14 @@ export default function CasesPage() {
   const router = useRouter();
   const [showCorrelations, setShowCorrelations] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const { updateNavigation } = useNavigation();
 
   // Fetch cases to determine navigation state
-  const { data: cases, refetch } = api.case.getAll.useQuery(undefined, {
+  const { data: casesResponse, refetch } = api.case.getAllCases.useQuery(undefined, {
     refetchOnWindowFocus: false,
   });
+  
+  const cases = casesResponse?.cases || [];
 
   // Correlation analysis mutation
   const analysisMutation = api.case.findCorrelations.useMutation({
@@ -42,6 +47,7 @@ export default function CasesPage() {
       console.log("Analysis complete:", data);
       setIsAnalyzing(false);
       setShowCorrelations(true);
+      updateNavigation({ hasStats: true }); // Update navigation state
       toast.success(`Found ${data.correlationsFound} statistically significant correlations!`, {
         duration: 5000,
       });
@@ -76,7 +82,7 @@ export default function CasesPage() {
   };
 
   // Check if we have cases and correlations for progressive navigation
-  const hasCases = cases && cases.length > 0;
+  const hasCases = cases.length > 0;
   const hasStats = showCorrelations; // This would be determined by checking if correlations exist
 
   return (
@@ -101,32 +107,7 @@ export default function CasesPage() {
             </div>
             
             {/* Progressive Navigation */}
-            <nav className="flex items-center gap-6">
-              <Link 
-                href="/" 
-                className="text-text-secondary hover:text-primary transition-colors font-medium"
-              >
-                Home
-              </Link>
-              <Link 
-                href="/uploads" 
-                className="text-text-secondary hover:text-primary transition-colors font-medium"
-              >
-                Uploads
-              </Link>
-              <span className="text-primary font-medium border-b-2 border-primary pb-1">
-                Cases
-              </span>
-              {hasStats && (
-                <Link 
-                  href="/stats" 
-                  className="text-text-secondary hover:text-primary transition-colors font-medium"
-                >
-                  Stats
-                </Link>
-              )}
-              {/* Paper link will be added when paper is generated */}
-            </nav>
+            <AppNavigation currentPage="cases" />
           </div>
         </div>
       </header>

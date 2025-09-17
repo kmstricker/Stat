@@ -9,7 +9,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { api } from "~/components/providers/TRPCProvider";
@@ -17,6 +17,8 @@ import { MultiFileUploader } from "~/components/features/MultiFileUploader";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
 import { Logo } from "~/components/ui/Logo";
 import { Spinner } from "~/components/ui/Spinner";
+import { AppNavigation } from "~/components/ui/AppNavigation";
+import { useNavigation } from "~/components/providers/NavigationProvider";
 
 /**
  * Uploads page component
@@ -26,11 +28,26 @@ import { Spinner } from "~/components/ui/Spinner";
  */
 export default function UploadsPage() {
   const [refreshKey, setRefreshKey] = useState(0);
+  const { navigationState, updateNavigation, resetNavigation } = useNavigation();
 
   // Fetch all uploaded cases
-  const { data: cases, isLoading, refetch } = api.case.getAll.useQuery(undefined, {
+  const { data: casesResponse, isLoading, refetch } = api.case.getAllCases.useQuery(undefined, {
     refetchOnWindowFocus: false,
   });
+  
+  const cases = casesResponse?.cases || [];
+  
+  // Debug logging
+  console.log("Cases response:", casesResponse);
+  console.log("Cases array:", cases);
+
+  // Update navigation state when cases are available
+  useEffect(() => {
+    const hasCases = cases.length > 0;
+    if (hasCases && !navigationState.hasCases) {
+      updateNavigation({ hasCases: true });
+    }
+  }, [cases.length > 0, navigationState.hasCases, updateNavigation]); // Only update if state needs to change
 
   // Delete case mutation
   const deleteCaseMutation = api.case.delete.useMutation({
@@ -47,6 +64,7 @@ export default function UploadsPage() {
   const createNewProjectMutation = api.case.deleteAll.useMutation({
     onSuccess: () => {
       toast.success("New project created - all files removed");
+      resetNavigation(); // Reset navigation state for new project
       refetch();
       setRefreshKey(prev => prev + 1);
     },
@@ -113,26 +131,7 @@ export default function UploadsPage() {
             </div>
             
             {/* Progressive Navigation */}
-            <nav className="flex items-center gap-6">
-              <Link 
-                href="/" 
-                className="text-text-secondary hover:text-primary transition-colors font-medium"
-              >
-                Home
-              </Link>
-              <span className="text-primary font-medium border-b-2 border-primary pb-1">
-                Uploads
-              </span>
-              {hasCases && (
-                <Link 
-                  href="/cases" 
-                  className="text-text-secondary hover:text-primary transition-colors font-medium"
-                >
-                  Cases
-                </Link>
-              )}
-              {/* Stats and Paper links will be added dynamically based on progress */}
-            </nav>
+            <AppNavigation currentPage="uploads" />
           </div>
         </div>
       </header>
@@ -195,7 +194,7 @@ export default function UploadsPage() {
                 <div className="flex items-center justify-center py-8">
                   <Spinner size="lg" />
                 </div>
-              ) : !cases || cases.length === 0 ? (
+              ) : cases.length === 0 ? (
                 <div className="text-center py-8">
                   <p className="text-text-secondary">No files uploaded yet</p>
                   <p className="text-text-secondary text-sm">Upload your first medical record to get started</p>
