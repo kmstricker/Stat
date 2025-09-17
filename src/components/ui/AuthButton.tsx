@@ -44,19 +44,9 @@ export function AuthButton({ variant = "primary", size = "md", showProfile = fal
         <div className="flex items-center gap-3">
           {/* User Profile */}
           <div className="flex items-center gap-2">
-            {session.user.image && (
-              <img
-                src={session.user.image}
-                alt={session.user.name || "User"}
-                className="w-8 h-8 rounded-full border border-border"
-              />
-            )}
             <div className="text-sm">
               <p className="font-medium text-text-primary">
                 {session.user.name || "User"}
-              </p>
-              <p className="text-text-secondary text-xs">
-                {session.user.email}
               </p>
             </div>
           </div>

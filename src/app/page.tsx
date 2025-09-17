@@ -27,7 +27,7 @@ export default function HomePage() {
 
       {/* Auth Button in top right corner */}
       <div className="absolute top-6 right-6 z-10">
-        <AuthButton variant="secondary" size="sm" />
+        <AuthButton variant="secondary" size="sm" showProfile={true} />
       </div>
       
       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 relative">
@@ -52,11 +52,6 @@ export default function HomePage() {
         <p className="text-4xl font-medium text-primary text-center mb-4 lowercase font-allan">
           when you need your stats stat
         </p>
-        
-        {/* User Profile Display */}
-        <div className="mb-6">
-          <AuthButton variant="secondary" size="sm" showProfile={true} />
-        </div>
         
         <p className="text-xl text-text-secondary text-center max-w-2xl">
           AI-powered veterinary data analysis and research platform. 

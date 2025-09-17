@@ -172,9 +172,13 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
           subtitle="All uploaded records"
         />
         <StatCard 
-          number={summary.ageRange ? `${summary.ageRange.min}-${summary.ageRange.max}` : "N/A"}
+          number={summary.ageRange ? 
+            (summary.ageRange.min === summary.ageRange.max ? 
+              `${summary.ageRange.min}` : 
+              `${summary.ageRange.min}-${summary.ageRange.max}`) : 
+            "N/A"}
           label="Age Range"
-          subtitle="Years (min-max)"
+          subtitle={summary.ageRange && summary.ageRange.min === summary.ageRange.max ? "Years" : "Years (min-max)"}
         />
         <StatCard 
           number={Object.keys(summary.speciesDistribution || {}).length}

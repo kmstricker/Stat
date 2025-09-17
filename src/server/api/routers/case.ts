@@ -51,6 +51,15 @@ export const caseRouter = createTRPCRouter({
           });
         }
 
+        // Debug logging before case creation
+        console.log("Creating case with data:", {
+          fileName: parsedData.case.fileName,
+          age: parsedData.case.age,
+          sex: parsedData.case.sex,
+          species: parsedData.case.species,
+          breed: parsedData.case.breed,
+        });
+
         // Create the case record
         const caseRecord = await ctx.db.case.create({
           data: {
