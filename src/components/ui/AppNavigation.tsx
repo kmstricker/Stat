@@ -10,7 +10,6 @@
 import React from "react";
 import Link from "next/link";
 import { useNavigation } from "~/components/providers/NavigationProvider";
-import { AuthButton } from "./AuthButton";
 
 interface AppNavigationProps {
   currentPage?: "home" | "uploads" | "cases" | "stats" | "paper";
@@ -87,9 +86,6 @@ export function AppNavigation({ currentPage }: AppNavigationProps) {
         </Link>
       )}
       </nav>
-      
-      {/* Auth Button */}
-      <AuthButton variant="secondary" size="sm" showProfile={true} />
     </div>
   );
 }

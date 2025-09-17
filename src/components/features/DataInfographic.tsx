@@ -9,7 +9,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { api } from "~/components/providers/TRPCProvider";
 import { PrimaryButton, SecondaryButton } from "~/components/ui/Button";
@@ -22,6 +22,7 @@ interface DataInfographicProps {
   onExportClick?: () => void;
   onAnalysisClick?: () => void;
   isAnalyzing?: boolean;
+  refreshTrigger?: number; // Add refresh trigger
 }
 
 /**
@@ -32,10 +33,19 @@ interface DataInfographicProps {
  * @param onAnalysisClick - Callback for analysis button click
  * @returns JSX.Element
  */
-export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = false }: DataInfographicProps) {
+export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = false, refreshTrigger }: DataInfographicProps) {
   const { data: session } = useSession();
   // Fetch summary data using tRPC
-  const { data: summary, isLoading, error, isFetching } = api.case.getSummary.useQuery();
+  const { data: summary, isLoading, error, isFetching, refetch } = api.case.getSummary.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
+
+  // Refetch when refreshTrigger changes
+  useEffect(() => {
+    if (refreshTrigger !== undefined) {
+      refetch();
+    }
+  }, [refreshTrigger, refetch]);
 
   if (isLoading) {
     return (

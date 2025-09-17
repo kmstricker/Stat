@@ -32,6 +32,7 @@ export default function CasesPage() {
   const router = useRouter();
   const [showCorrelations, setShowCorrelations] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const { updateNavigation } = useNavigation();
 
   // Fetch cases to determine navigation state
@@ -78,10 +79,11 @@ export default function CasesPage() {
   });
 
   /**
-   * Handles case deletion
+   * Handles case deletion and triggers data refresh
    */
   const handleCaseDeleted = () => {
     refetch();
+    setRefreshTrigger(prev => prev + 1); // Trigger DataInfographic refresh
   };
 
   /**
@@ -173,6 +175,7 @@ export default function CasesPage() {
                 onExportClick={handleExportClick}
                 onAnalysisClick={handleAnalysisClick}
                 isAnalyzing={isAnalyzing}
+                refreshTrigger={refreshTrigger}
               />
             </section>
           </>

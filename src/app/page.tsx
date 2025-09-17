@@ -53,6 +53,11 @@ export default function HomePage() {
           when you need your stats stat
         </p>
         
+        {/* User Profile Display */}
+        <div className="mb-6">
+          <AuthButton variant="secondary" size="sm" showProfile={true} />
+        </div>
+        
         <p className="text-xl text-text-secondary text-center max-w-2xl">
           AI-powered veterinary data analysis and research platform. 
           Upload medical records, extract insights, and generate research papers.

@@ -96,7 +96,7 @@ CRITICAL INSTRUCTIONS:
 4. Dates should be in ISO format (YYYY-MM-DD) or null if not found
 5. If a field is not found or unclear, use null (not empty strings)
 6. Species should be standardized (e.g., "Canine", "Feline", "Equine")
-7. Sex should be standardized using veterinary abbreviations (e.g., "M" for intact male, "MN" for male neutered, "F" for intact female, "FS" for female spayed)
+7. Sex should be standardized using veterinary abbreviations (e.g., "M" for intact male, "MN" for male neutered, "F" for intact female, "FS" for female spayed). Convert "Female Spayed" to "FS", "Male Neutered" to "MN", etc.
 8. Age should be extracted as a number in years (convert months to decimal years if needed, e.g., 6 months = 0.5)
 9. Start your response directly with { and end with }
 
@@ -154,10 +154,11 @@ Medical Record Content:
 ${content}
 
 EXTRACTION GUIDELINES:
-- Look for age information in formats like "5 years old", "3yo", "6 months", "2.5 years"
-- Look for sex/neuter status in formats like "male neutered", "spayed female", "intact male", "FS", "MN"
-- Look for breed information including mixed breeds (e.g., "Lab mix", "German Shepherd Dog")
-- Look for species information (dog, cat, horse, etc.)
+- Look for age information in formats like "5 years old", "3yo", "6 months", "2.5 years", "14 years", "Age: 8 years"
+- Look for sex/neuter status in formats like "male neutered", "spayed female", "intact male", "FS", "MN", "Female Spayed", "Male Neutered"
+- Look for breed information including mixed breeds (e.g., "Lab mix", "German Shepherd Dog", "Persian")
+- Look for species information (dog, cat, horse, etc., Canine, Feline, Equine)
+- Pay special attention to structured sections like "Case Information", "Patient Information", or bullet points with "Age:" and "Sex:"
 
 Extract the data and return ONLY the JSON:`;
 
