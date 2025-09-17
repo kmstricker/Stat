@@ -31,9 +31,19 @@ export const caseRouter = createTRPCRouter({
   uploadAndParse: publicProcedure
     .input(uploadAndParseInputSchema)
     .mutation(async ({ ctx, input }) => {
+      console.log("=== UPLOAD AND PARSE STARTED ===", input.fileName);
       try {
         // Parse the medical record using AI service
         const parsedData = await parseMedicalRecord(input.content, input.fileName, ctx.session?.user?.id);
+        
+        // Debug logging for AI parsed data
+        console.log("AI parsed data:", {
+          fileName: input.fileName,
+          caseAge: parsedData.case?.age,
+          caseSex: parsedData.case?.sex,
+          caseSpecies: parsedData.case?.species,
+          caseBreed: parsedData.case?.breed,
+        });
 
         // Create patient if patient data exists
         let patient = null;
