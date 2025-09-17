@@ -46,7 +46,7 @@ This document outlines the product requirements for "Stat," a web application de
 
 *   The overall design will be minimalistic and professional, prioritizing readability and ease of use.
 *   The application's name, "Stat," should be prominently displayed.
-*   The primary accent color throughout the application will be a bright, bold blue-teal (#54c4c1).
+*   The primary accent color throughout the application will be a bright, bold teal (#00a9be).
 *   Navigation will be intuitive, guiding the user logically from data input to paper generation.
 
 **5. Technical Requirements**

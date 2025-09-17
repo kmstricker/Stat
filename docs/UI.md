@@ -22,7 +22,7 @@ The color palette is designed for high contrast and readability, with a single, 
 
 | Role | Color | Hex Code | Usage |
 | :--- | :--- | :--- | :--- |
-| **Primary Accent** | **Bright Blue-Teal** | `#54c4c1` | Primary buttons, links, focus indicators, active states, key infographic elements. |
+| **Primary Accent** | **Bright Teal** | `#00a9be` | Primary buttons, links, focus indicators, active states, key infographic elements. |
 | **Background** | **White** | `#FFFFFF` | Main application background. |
 | **Content Background** | **Subtle Gray** | `#F8F9FA` | Background for cards, containers, input fields, and the paper editor text area to create subtle depth. |
 | **Primary Text** | **Charcoal** | `#212529` | Headings, body text, and all critical information for maximum readability. |
@@ -53,23 +53,23 @@ This section defines the styling for the primary UI elements of the application.
 
 *   **Primary Button (`<button class="btn-primary">`)**
     *   **Use:** For the main call-to-action on a page (e.g., "Generate Paper", "Initiate Analysis").
-    *   **Style:** Solid `#54c4c1` background, white text, medium font weight, rounded corners (`6px`), subtle box-shadow on hover.
+    *   **Style:** Solid `#00a9be` background, white text, medium font weight, rounded corners (`6px`), subtle box-shadow on hover.
     *   **States:** Darken slightly on hover/press.
 
 *   **Secondary Button (`<button class="btn-secondary">`)**
     *   **Use:** For secondary actions (e.g., "Export Table").
-    *   **Style:** Transparent background, `#54c4c1` border (`1px`), `#54c4c1` text, medium font weight, rounded corners.
+    *   **Style:** Transparent background, `#00a9be` border (`1px`), `#00a9be` text, medium font weight, rounded corners.
     *   **States:** Background fills with a very light tint of the accent color on hover.
 
 #### **4.2 Forms & Inputs**
 
 *   **Text Inputs & Text Areas**
     *   **Style:** `Subtle Gray` (`#F8F9FA`) background, `Light Gray` (`#E9ECEF`) border, `Charcoal` text. Generous padding (`12px`).
-    *   **States:** Border color changes to `Primary Accent` (`#54c4c1`) on focus.
+    *   **States:** Border color changes to `Primary Accent` (`#00a9be`) on focus.
 
 *   **File Upload Area**
     *   **Style:** A large, dashed `Light Gray` border area with a central icon and instructive text.
-    *   **States:** Border color changes to `Primary Accent` (`#54c4c1`) when a file is being dragged over the area.
+    *   **States:** Border color changes to `Primary Accent` (`#00a9be`) when a file is being dragged over the area.
 
 *   **Checkboxes (for Correlation List)**
     *   **Style:** A custom-styled checkbox. When checked, the box should be filled with the `Primary Accent` color and contain a white checkmark. The associated label text should be `Charcoal`.

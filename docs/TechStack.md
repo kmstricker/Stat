@@ -25,7 +25,7 @@ The core framework serves as the foundation for both the frontend user interface
 
 *   **Styling:** **Tailwind CSS**
     *   **Description:** A utility-first CSS framework for rapid UI development.
-    *   **Role in Stat:** Tailwind CSS will be used to implement the minimalistic, professional, and functional UI, including the specified bold blue-teal (`#54c4c1`) accent color. Its utility-first approach will accelerate the development of a custom and responsive design.
+    *   **Role in Stat:** Tailwind CSS will be used to implement the minimalistic, professional, and functional UI, including the specified bold teal (`#00a9be`) accent color. Its utility-first approach will accelerate the development of a custom and responsive design.
 
 ---
 

@@ -49,7 +49,7 @@ export default function RootLayout({
                 },
                 success: {
                   iconTheme: {
-                    primary: '#54c4c1',
+                    primary: '#00a9be',
                     secondary: '#FFFFFF',
                   },
                 },

@@ -45,10 +45,10 @@ function getVariantClasses(variant: ButtonVariant, disabled: boolean): string {
 
   switch (variant) {
     case "primary":
-      // Solid #54c4c1 background, white text, subtle box-shadow on hover
+      // Solid #00a9be background, white text, subtle box-shadow on hover
       return `${baseClasses} bg-primary text-white hover:bg-primary/90 hover:shadow-md active:bg-primary/95 transform hover:scale-[1.02] active:scale-[0.98]`;
     case "secondary":
-      // Transparent background, #54c4c1 border, #54c4c1 text, light tint on hover
+      // Transparent background, #00a9be border, #00a9be text, light tint on hover
       return `${baseClasses} bg-transparent border border-primary text-primary hover:bg-primary/5 active:bg-primary/10`;
     default:
       return `${baseClasses} bg-primary text-white hover:bg-primary/90 hover:shadow-md`;

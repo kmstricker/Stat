@@ -151,7 +151,7 @@ function createFormattingRequests(rowCount: number, columnCount: number) {
         },
         cell: {
           userEnteredFormat: {
-            backgroundColor: { red: 0.33, green: 0.69, blue: 0.89 },
+            backgroundColor: { red: 0.0, green: 0.66, blue: 0.75 },
             textFormat: {
               foregroundColor: { red: 1, green: 1, blue: 1 },
               bold: true,
@@ -248,7 +248,7 @@ export async function createGoogleSheet(
                   },
                   cell: {
                     userEnteredFormat: {
-                      backgroundColor: { red: 0.33, green: 0.69, blue: 0.89 },
+                      backgroundColor: { red: 0.0, green: 0.66, blue: 0.75 },
                       textFormat: {
                         foregroundColor: { red: 1, green: 1, blue: 1 },
                         bold: true,

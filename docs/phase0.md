@@ -22,7 +22,7 @@
     *   Review and confirm the default Prettier settings in `prettier.config.cjs`.
 *   **[SETUP]** Implement the core theme based on the UI & Theming Guide:
     *   Open `tailwind.config.ts`.
-    *   Extend the `theme.colors` object with the project's color palette (Bright Blue-Teal, Charcoal, Grays, etc.).
+    *   Extend the `theme.colors` object with the project's color palette (Bright Teal, Charcoal, Grays, etc.).
     *   Configure the `theme.fontFamily` to use "Inter" as the default sans-serif font.
 *   **[SETUP]** Initialize a Git repository and perform an initial commit with the boilerplate project structure.
 
