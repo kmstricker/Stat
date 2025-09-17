@@ -9,6 +9,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Logo } from "~/components/ui/Logo";
+import { AuthButton } from "~/components/ui/AuthButton";
 
 /**
  * Homepage component
@@ -23,6 +24,11 @@ export default function HomePage() {
       <div className="absolute top-20 left-20 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
       <div className="absolute bottom-20 right-20 w-40 h-40 bg-primary/5 rounded-full blur-3xl"></div>
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+
+      {/* Auth Button in top right corner */}
+      <div className="absolute top-6 right-6 z-10">
+        <AuthButton variant="secondary" size="sm" />
+      </div>
       
       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 relative">
         {/* Logo and Title */}

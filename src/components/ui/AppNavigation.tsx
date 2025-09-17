@@ -10,6 +10,7 @@
 import React from "react";
 import Link from "next/link";
 import { useNavigation } from "~/components/providers/NavigationProvider";
+import { AuthButton } from "./AuthButton";
 
 interface AppNavigationProps {
   currentPage?: "home" | "uploads" | "cases" | "stats" | "paper";
@@ -23,7 +24,8 @@ export function AppNavigation({ currentPage }: AppNavigationProps) {
   const { navigationState } = useNavigation();
 
   return (
-    <nav className="flex items-center gap-6">
+    <div className="flex items-center gap-6">
+      <nav className="flex items-center gap-6">
       <Link 
         href="/" 
         className={`font-medium transition-colors ${
@@ -84,6 +86,10 @@ export function AppNavigation({ currentPage }: AppNavigationProps) {
           Paper
         </Link>
       )}
-    </nav>
+      </nav>
+      
+      {/* Auth Button */}
+      <AuthButton variant="secondary" size="sm" showProfile={true} />
+    </div>
   );
 }

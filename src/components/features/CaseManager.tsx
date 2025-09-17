@@ -75,6 +75,37 @@ export function CaseManager({ onCaseDeleted }: CaseManagerProps) {
     }).format(new Date(date));
   };
 
+  /**
+   * Formats signalment (age, sex, breed) for display
+   * @param age - Age in years
+   * @param sex - Sex/neuter status
+   * @param breed - Breed
+   * @returns Formatted signalment string (e.g., "12yo FS German Shepherd")
+   */
+  const formatSignalment = (age?: number | null, sex?: string | null, breed?: string | null): string => {
+    // Debug logging to see what data we're getting
+    console.log('Signalment data:', { age, sex, breed });
+    
+    const parts: string[] = [];
+    
+    // Add age
+    if (age && age > 0) {
+      parts.push(`${age}yo`);
+    }
+    
+    // Add sex/neuter status
+    if (sex) {
+      parts.push(sex);
+    }
+    
+    // Add breed
+    if (breed) {
+      parts.push(breed);
+    }
+    
+    return parts.length > 0 ? parts.join(' ') : 'Unknown';
+  };
+
   const cases = casesData?.cases || [];
   const totalCases = casesData?.totalCount || 0;
 
@@ -147,12 +178,9 @@ export function CaseManager({ onCaseDeleted }: CaseManagerProps) {
                         </h4>
                       </div>
                       
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-text-secondary">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-text-secondary">
                         <div>
-                          <span className="font-medium text-primary">Species:</span> {case_.species || 'Unknown'}
-                        </div>
-                        <div>
-                          <span className="font-medium text-primary">Breed:</span> {case_.breed || 'Unknown'}
+                          <span className="font-medium text-primary">Signalment:</span> {formatSignalment(case_.age, case_.sex, case_.breed)}
                         </div>
                         <div>
                           <span className="font-medium text-primary">Diagnosis:</span> {case_.diagnosis || 'Not specified'}

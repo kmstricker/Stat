@@ -96,8 +96,9 @@ CRITICAL INSTRUCTIONS:
 4. Dates should be in ISO format (YYYY-MM-DD) or null if not found
 5. If a field is not found or unclear, use null (not empty strings)
 6. Species should be standardized (e.g., "Canine", "Feline", "Equine")
-7. Sex should be standardized (e.g., "Male", "Female", "Male Neutered", "Female Spayed")
-8. Start your response directly with { and end with }
+7. Sex should be standardized using veterinary abbreviations (e.g., "M" for intact male, "MN" for male neutered, "F" for intact female, "FS" for female spayed)
+8. Age should be extracted as a number in years (convert months to decimal years if needed, e.g., 6 months = 0.5)
+9. Start your response directly with { and end with }
 
 Expected JSON structure:
 {
@@ -152,11 +153,20 @@ Expected JSON structure:
 Medical Record Content:
 ${content}
 
+EXTRACTION GUIDELINES:
+- Look for age information in formats like "5 years old", "3yo", "6 months", "2.5 years"
+- Look for sex/neuter status in formats like "male neutered", "spayed female", "intact male", "FS", "MN"
+- Look for breed information including mixed breeds (e.g., "Lab mix", "German Shepherd Dog")
+- Look for species information (dog, cat, horse, etc.)
+
 Extract the data and return ONLY the JSON:`;
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
     let text = response.text();
+    
+    // Debug logging for AI response
+    console.log(`AI Response for ${fileName}:`, text.substring(0, 500));
 
     // Clean up the response - remove markdown code blocks if present
     text = text.trim();
@@ -175,6 +185,15 @@ Extract the data and return ONLY the JSON:`;
     let parsedData: ParsedMedicalRecord;
     try {
       parsedData = JSON.parse(text) as ParsedMedicalRecord;
+      
+      // Debug logging for extracted data
+      console.log(`Extracted data for ${fileName}:`, {
+        caseAge: parsedData.case?.age,
+        caseSex: parsedData.case?.sex,
+        patientAge: parsedData.patient?.age,
+        patientSex: parsedData.patient?.sex,
+        breed: parsedData.case?.breed || parsedData.patient?.breed,
+      });
     } catch (parseError) {
       console.error("Failed to parse AI response. Raw response:", text);
       console.error("Parse error:", parseError);

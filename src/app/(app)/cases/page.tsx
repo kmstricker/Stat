@@ -59,6 +59,24 @@ export default function CasesPage() {
     },
   });
 
+  // Google Sheets export mutation
+  const exportToSheetsM = api.case.exportToGoogleSheet.useMutation({
+    onSuccess: (data) => {
+      if (data.spreadsheetUrl) {
+        window.open(data.spreadsheetUrl, '_blank');
+        toast.success(`Successfully exported ${data.recordsExported} cases to Google Sheets!`, {
+          duration: 5000,
+        });
+      } else {
+        toast.success(data.message || "Export completed successfully!");
+      }
+    },
+    onError: (error) => {
+      console.error("Export failed:", error);
+      toast.error(`Failed to export to Google Sheets: ${error.message}`);
+    },
+  });
+
   /**
    * Handles case deletion
    */
@@ -72,6 +90,13 @@ export default function CasesPage() {
   const handleAnalysisClick = () => {
     setIsAnalyzing(true);
     analysisMutation.mutate();
+  };
+
+  /**
+   * Handles Google Sheets export button click
+   */
+  const handleExportClick = () => {
+    exportToSheetsM.mutate();
   };
 
   /**
@@ -145,6 +170,7 @@ export default function CasesPage() {
             {/* Data Summary Section */}
             <section className="mb-12">
               <DataInfographic 
+                onExportClick={handleExportClick}
                 onAnalysisClick={handleAnalysisClick}
                 isAnalyzing={isAnalyzing}
               />
