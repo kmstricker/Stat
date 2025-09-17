@@ -168,9 +168,6 @@ export function MultiFileUploader({ onUploadSuccess, onUploadError }: MultiFileU
           fileName: fileProgress.file.name,
         });
 
-        // Debug logging for upload result
-        console.log("Upload result for", fileProgress.file.name, ":", result);
-
         // Update file status to success
         updatedFiles[i] = { 
           ...fileProgress, 

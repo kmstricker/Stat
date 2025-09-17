@@ -83,9 +83,6 @@ export function CaseManager({ onCaseDeleted }: CaseManagerProps) {
    * @returns Formatted signalment string (e.g., "12yo FS German Shepherd")
    */
   const formatSignalment = (age?: number | null, sex?: string | null, breed?: string | null): string => {
-    // Debug logging to see what data we're getting
-    console.log('Signalment data:', { age, sex, breed });
-    
     const parts: string[] = [];
     
     // Add age

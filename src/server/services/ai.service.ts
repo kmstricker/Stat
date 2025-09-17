@@ -165,9 +165,6 @@ Extract the data and return ONLY the JSON:`;
     const result = await model.generateContent(prompt);
     const response = await result.response;
     let text = response.text();
-    
-    // Debug logging for AI response
-    console.log(`AI Response for ${fileName}:`, text.substring(0, 500));
 
     // Clean up the response - remove markdown code blocks if present
     text = text.trim();
@@ -186,15 +183,6 @@ Extract the data and return ONLY the JSON:`;
     let parsedData: ParsedMedicalRecord;
     try {
       parsedData = JSON.parse(text) as ParsedMedicalRecord;
-      
-      // Debug logging for extracted data
-      console.log(`Extracted data for ${fileName}:`, {
-        caseAge: parsedData.case?.age,
-        caseSex: parsedData.case?.sex,
-        patientAge: parsedData.patient?.age,
-        patientSex: parsedData.patient?.sex,
-        breed: parsedData.case?.breed || parsedData.patient?.breed,
-      });
     } catch (parseError) {
       console.error("Failed to parse AI response. Raw response:", text);
       console.error("Parse error:", parseError);
