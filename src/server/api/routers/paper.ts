@@ -66,7 +66,7 @@ export const paperRouter = createTRPCRouter({
    * @param title - Optional paper title
    * @returns Promise<{paperId: string, success: boolean, message: string}>
    */
-  generate: publicProcedure
+  generate: protectedProcedure
     .input(generatePaperInputSchema)
     .mutation(async ({ ctx, input }) => {
       try {
@@ -75,17 +75,20 @@ export const paperRouter = createTRPCRouter({
           citationFormat: input.citationFormat,
         });
 
-        // First, let's check if there are any correlations in the database at all
-        const allCorrelations = await ctx.db.correlation.findMany();
-        console.log("All correlations in database:", allCorrelations.length);
-        console.log("All correlation IDs:", allCorrelations.map(c => c.id));
+        // First, let's check if there are any correlations for this user
+        const allCorrelations = await ctx.db.correlation.findMany({
+          where: { createdById: ctx.session.user.id }
+        });
+        console.log("User's correlations in database:", allCorrelations.length);
+        console.log("User's correlation IDs:", allCorrelations.map(c => c.id));
 
-        // Fetch the selected correlations from the database
+        // Fetch the selected correlations from the database (user-scoped)
         const correlations = await ctx.db.correlation.findMany({
           where: {
             id: {
               in: input.correlationIds,
             },
+            createdById: ctx.session.user.id, // Ensure user owns these correlations
           },
           orderBy: {
             pValue: "asc", // Most significant correlations first
@@ -127,7 +130,7 @@ export const paperRouter = createTRPCRouter({
             citationFormat: input.citationFormat,
             fullText: generatedPaper.fullText,
             correlationIds: input.correlationIds,
-            // createdById will be null for Phase 3 (no authentication yet)
+            createdById: ctx.session.user.id, // Associate with current user
           },
         });
 
@@ -149,7 +152,7 @@ export const paperRouter = createTRPCRouter({
    * @param paperId - ID of the paper to retrieve
    * @returns Promise<Paper> Complete paper data
    */
-  getById: publicProcedure
+  getById: protectedProcedure
     .input(getPaperInputSchema)
     .query(async ({ ctx, input }) => {
       try {
@@ -161,6 +164,11 @@ export const paperRouter = createTRPCRouter({
 
         if (!paper) {
           throw new Error("Paper not found");
+        }
+
+        // Verify ownership
+        if (paper.createdById !== ctx.session.user.id) {
+          throw new Error("Unauthorized: You can only access your own papers");
         }
 
         return paper;
@@ -176,7 +184,7 @@ export const paperRouter = createTRPCRouter({
    * 
    * @returns Promise<Paper[]> Array of paper records
    */
-  getAll: publicProcedure.query(async ({ ctx }) => {
+  getAll: protectedProcedure.query(async ({ ctx }) => {
     try {
       const papers = await ctx.db.paper.findMany({
         select: {
@@ -185,6 +193,9 @@ export const paperRouter = createTRPCRouter({
           citationFormat: true,
           createdAt: true,
           updatedAt: true,
+        },
+        where: {
+          createdById: ctx.session.user.id, // Only show user's own papers
         },
         orderBy: {
           createdAt: "desc",
@@ -206,18 +217,22 @@ export const paperRouter = createTRPCRouter({
    * @param content - The new content for the paper
    * @returns Promise<{success: boolean, message: string}>
    */
-  updateContent: publicProcedure
+  updateContent: protectedProcedure
     .input(updateContentInputSchema)
     .mutation(async ({ ctx, input }) => {
       try {
-        // Check if paper exists
+        // Check if paper exists and verify ownership
         const existingPaper = await ctx.db.paper.findUnique({
           where: { id: input.paperId },
-          select: { id: true },
+          select: { id: true, createdById: true },
         });
 
         if (!existingPaper) {
           throw new Error("Paper not found");
+        }
+
+        if (existingPaper.createdById !== ctx.session.user.id) {
+          throw new Error("Unauthorized: You can only edit your own papers");
         }
 
         // Update the paper content

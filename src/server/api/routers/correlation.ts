@@ -6,7 +6,7 @@
  * @requires Prisma - For database operations
  */
 
-import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 
 /**
  * Correlation router containing all correlation-related tRPC procedures
@@ -18,9 +18,12 @@ export const correlationRouter = createTRPCRouter({
    * 
    * @returns Promise<Correlation[]> Array of all correlation records
    */
-  getAll: publicProcedure.query(async ({ ctx }) => {
+  getAll: protectedProcedure.query(async ({ ctx }) => {
     try {
       const correlations = await ctx.db.correlation.findMany({
+        where: {
+          createdById: ctx.session.user.id, // Only show user's own correlations
+        },
         orderBy: [
           { pValue: "asc" }, // Most significant correlations first
           { createdAt: "desc" }, // Then by newest

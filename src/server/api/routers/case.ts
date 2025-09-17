@@ -11,6 +11,7 @@ import { z } from "zod";
 import { createTRPCRouter, publicProcedure, protectedProcedure } from "~/server/api/trpc";
 import { parseMedicalRecord, generateDataSummary, findCorrelationsInData } from "~/server/services/ai.service";
 import { createGoogleSheet } from "~/server/services/googleSheets.service";
+import { sanitize, validateFileUpload } from "~/server/middleware/security.middleware";
 
 /**
  * Input validation schema for file upload and parsing
@@ -32,8 +33,17 @@ export const caseRouter = createTRPCRouter({
     .input(uploadAndParseInputSchema)
     .mutation(async ({ ctx, input }) => {
       try {
+        // Validate and sanitize input
+        const fileValidation = validateFileUpload(input.fileName, input.content);
+        if (!fileValidation.valid) {
+          throw new Error(`File validation failed: ${fileValidation.error}`);
+        }
+
+        const sanitizedFileName = sanitize.filename(input.fileName);
+        const sanitizedContent = sanitize.medicalContent(input.content);
+
         // Parse the medical record using AI service
-        const parsedData = await parseMedicalRecord(input.content, input.fileName, ctx.session?.user?.id);
+        const parsedData = await parseMedicalRecord(sanitizedContent, sanitizedFileName, ctx.session?.user?.id);
 
         // Create patient if patient data exists
         let patient = null;
@@ -54,7 +64,7 @@ export const caseRouter = createTRPCRouter({
         // Create the case record
         const caseRecord = await ctx.db.case.create({
           data: {
-            fileName: parsedData.case.fileName,
+            fileName: sanitizedFileName,
             caseNumber: parsedData.case.caseNumber,
             species: parsedData.case.species,
             breed: parsedData.case.breed,

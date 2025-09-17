@@ -14,6 +14,9 @@ import { SessionProvider } from "~/components/providers/SessionProvider";
 import { NavigationProvider } from "~/components/providers/NavigationProvider";
 import "~/styles/globals.css";
 
+// Initialize security checks
+import "~/server/utils/env-security";
+
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
