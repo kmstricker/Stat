@@ -28,7 +28,7 @@ export const caseRouter = createTRPCRouter({
    * Uploads and parses a medical record file using AI
    * Extracts structured data and stores it in the database
    */
-  uploadAndParse: publicProcedure
+  uploadAndParse: protectedProcedure
     .input(uploadAndParseInputSchema)
     .mutation(async ({ ctx, input }) => {
       try {
@@ -67,7 +67,7 @@ export const caseRouter = createTRPCRouter({
             treatment: parsedData.case.treatment,
             outcome: parsedData.case.outcome,
             patientId: patient?.id,
-            // createdById will be null for Phase 1 (no authentication yet)
+            createdById: ctx.session.user.id, // Associate with current user
           },
         });
 
@@ -118,31 +118,37 @@ export const caseRouter = createTRPCRouter({
    * Retrieves summary data for the dashboard infographic
    * Returns aggregate statistics about cases in the database
    */
-  getSummary: publicProcedure.query(async ({ ctx }) => {
+  getSummary: protectedProcedure.query(async ({ ctx }) => {
     try {
-      // Get total case count
-      const totalCases = await ctx.db.case.count();
+      // Get total case count for current user
+      const totalCases = await ctx.db.case.count({
+        where: {
+          createdById: ctx.session.user.id,
+        },
+      });
 
-      // Get species distribution
+      // Get species distribution for current user
       const speciesData = await ctx.db.case.groupBy({
         by: ["species"],
         _count: {
           species: true,
         },
         where: {
+          createdById: ctx.session.user.id,
           species: {
             not: null,
           },
         },
       });
 
-      // Get diagnosis distribution using groupBy
+      // Get diagnosis distribution using groupBy for current user
       const diagnosisData = await ctx.db.case.groupBy({
         by: ["diagnosis"],
         _count: {
           diagnosis: true,
         },
         where: {
+          createdById: ctx.session.user.id,
           diagnosis: {
             not: null,
           },
@@ -171,12 +177,13 @@ export const caseRouter = createTRPCRouter({
         {} as Record<string, number>
       );
 
-      // Get age range from cases
+      // Get age range from cases for current user
       const ageData = await ctx.db.case.findMany({
         select: {
           age: true,
         },
         where: {
+          createdById: ctx.session.user.id,
           age: {
             not: null,
           },
@@ -217,7 +224,7 @@ export const caseRouter = createTRPCRouter({
    * Retrieves all uploaded cases with basic information
    * Used for case management and deletion interface
    */
-  getAllCases: publicProcedure.query(async ({ ctx }) => {
+  getAllCases: protectedProcedure.query(async ({ ctx }) => {
     try {
       const cases = await ctx.db.case.findMany({
         select: {
@@ -229,6 +236,9 @@ export const caseRouter = createTRPCRouter({
           sex: true,
           diagnosis: true,
           uploadedAt: true,
+        },
+        where: {
+          createdById: ctx.session.user.id, // Only show user's own cases
         },
         orderBy: {
           uploadedAt: "desc",
@@ -250,10 +260,24 @@ export const caseRouter = createTRPCRouter({
    * Deletes a specific case by ID
    * Removes the case and all associated data from the database
    */
-  deleteCase: publicProcedure
+  deleteCase: protectedProcedure
     .input(z.object({ caseId: z.string().cuid() }))
     .mutation(async ({ ctx, input }) => {
       try {
+        // Verify ownership before deletion
+        const caseToDelete = await ctx.db.case.findUnique({
+          where: { id: input.caseId },
+          select: { createdById: true },
+        });
+
+        if (!caseToDelete) {
+          throw new Error("Case not found");
+        }
+
+        if (caseToDelete.createdById !== ctx.session.user.id) {
+          throw new Error("Unauthorized: You can only delete your own cases");
+        }
+
         // Delete the case (bloodwork panels will be deleted automatically due to cascade)
         await ctx.db.case.delete({
           where: {
@@ -291,9 +315,14 @@ export const caseRouter = createTRPCRouter({
   /**
    * Deletes all cases (Create New Project functionality)
    */
-  deleteAll: publicProcedure.mutation(async ({ ctx }) => {
+  deleteAll: protectedProcedure.mutation(async ({ ctx }) => {
     try {
-      await ctx.db.case.deleteMany({});
+      // Delete all cases for current user only
+      const result = await ctx.db.case.deleteMany({
+        where: {
+          createdById: ctx.session.user.id,
+        },
+      });
       return { success: true };
     } catch (error) {
       console.error("Error deleting all cases:", error);
@@ -383,17 +412,21 @@ export const caseRouter = createTRPCRouter({
    * 
    * @returns Promise<{success: boolean, correlationsFound: number, message: string}>
    */
-  findCorrelations: publicProcedure.mutation(async ({ ctx }) => {
+  findCorrelations: protectedProcedure.mutation(async ({ ctx }) => {
     try {
-      // Use AI service to analyze data for correlations
-      const analysisResult = await findCorrelationsInData(ctx.db);
+      // Use AI service to analyze data for correlations (user-scoped)
+      const analysisResult = await findCorrelationsInData(ctx.db, ctx.session.user.id);
       
-      // Clear existing correlations to avoid duplicates
+      // Clear existing correlations for current user to avoid duplicates
       // Note: This will invalidate any correlation IDs currently being used for paper generation
       // TODO: In future versions, consider keeping correlations with a timestamp/version system
-      await ctx.db.correlation.deleteMany({});
+      await ctx.db.correlation.deleteMany({
+        where: {
+          createdById: ctx.session.user.id,
+        },
+      });
       
-      // Save new correlations to database
+      // Save new correlations to database with user association
       const savedCorrelations = await Promise.all(
         analysisResult.correlations.map(correlation =>
           ctx.db.correlation.create({
@@ -402,6 +435,7 @@ export const caseRouter = createTRPCRouter({
               variable1: correlation.variable1,
               variable2: correlation.variable2,
               pValue: correlation.pValue,
+              createdById: ctx.session.user.id, // Associate with current user
             },
           })
         )

@@ -286,11 +286,15 @@ interface CorrelationAnalysisResult {
  * @throws Error if analysis fails or data is insufficient
  */
 export async function findCorrelationsInData(
-  db: any // PrismaClient type - avoiding import for simplicity
+  db: any, // PrismaClient type - avoiding import for simplicity
+  userId: string // User ID to scope data analysis
 ): Promise<CorrelationAnalysisResult> {
   try {
-    // Fetch all structured data from the database
+    // Fetch all structured data from the database for the specific user
     const cases = await db.case.findMany({
+      where: {
+        createdById: userId, // Only analyze current user's data
+      },
       include: {
         patient: true,
         bloodworkPanels: true,

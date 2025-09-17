@@ -46,6 +46,7 @@ model Case {
     @@index([species])
     @@index([breed])
     @@index([uploadedAt])
+    @@index([createdById])
 }
 
 model Patient {
@@ -147,6 +148,7 @@ model User {
     sessions      Session[]
     cases         Case[]
     papers        Paper[]
+    correlations  Correlation[]
 }
 
     model VerificationToken {
@@ -166,8 +168,12 @@ model User {
         createdAt   DateTime @default(now())
         updatedAt   DateTime @updatedAt
 
+        createdBy   User?    @relation(fields: [createdById], references: [id])
+        createdById String?
+
         @@index([pValue])
         @@index([createdAt])
+        @@index([createdById])
     }
 
     model Paper {
@@ -191,4 +197,5 @@ model User {
 
         @@index([createdAt])
         @@index([citationFormat])
+        @@index([createdById])
     }
