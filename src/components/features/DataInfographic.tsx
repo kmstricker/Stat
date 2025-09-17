@@ -90,29 +90,29 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
   );
 
   /**
-   * Renders species distribution chart
+   * Renders diagnosis distribution chart
    */
-  const SpeciesChart = () => {
-    const species = Object.entries(summary.speciesDistribution);
-    const total = species.reduce((sum, [, count]) => sum + count, 0);
+  const DiagnosisChart = () => {
+    const diagnoses = Object.entries(summary.diagnosisDistribution || {});
+    const total = diagnoses.reduce((sum, [, count]) => sum + count, 0);
 
-    if (species.length === 0) {
+    if (diagnoses.length === 0) {
       return (
         <div className="text-center text-text-secondary">
-          No species data available
+          No diagnosis data available
         </div>
       );
     }
 
     return (
       <div className="space-y-3">
-        {species.map(([speciesName, count]) => {
+        {diagnoses.map(([diagnosisName, count]) => {
           const percentage = total > 0 ? (count / total) * 100 : 0;
           
           return (
-            <div key={speciesName} className="flex items-center gap-3">
-              <div className="w-20 text-sm text-text-secondary text-right">
-                {speciesName}
+            <div key={diagnosisName} className="flex items-center gap-3">
+              <div className="w-32 text-sm text-text-secondary text-right">
+                {diagnosisName}
               </div>
               <div className="flex-1 bg-border rounded-full h-2 overflow-hidden">
                 <div 
@@ -143,7 +143,7 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
       <div className="text-center mb-8">
         <div className="flex items-center justify-center gap-2 mb-2">
           <h2 className="text-2xl font-bold text-text-primary">
-            Case Data <span className="text-primary">Summary</span>
+            Case Data Summary
           </h2>
           {isFetching && (
             <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
@@ -167,20 +167,20 @@ export function DataInfographic({ onExportClick, onAnalysisClick, isAnalyzing = 
           subtitle="Last 30 days"
         />
         <StatCard 
-          number={Object.keys(summary.speciesDistribution).length}
-          label="Species Types"
-          subtitle="Unique species"
+          number={Object.keys(summary.diagnosisDistribution || {}).length}
+          label="Diagnoses"
+          subtitle="Unique diagnoses"
         />
       </div>
 
-        {/* Species Distribution */}
+        {/* Diagnoses Distribution */}
         {summary.totalCases > 0 && (
           <div className="mb-8">
             <h3 className="text-lg font-semibold text-text-primary mb-4">
-              <span className="text-primary">Species</span> Distribution
+              Diagnoses Distribution
             </h3>
             <div className="bg-background rounded-lg p-8 border border-primary/20">
-              <SpeciesChart />
+              <DiagnosisChart />
             </div>
           </div>
         )}

@@ -136,11 +136,35 @@ export const caseRouter = createTRPCRouter({
         },
       });
 
+      // Get diagnosis distribution using groupBy
+      const diagnosisData = await ctx.db.case.groupBy({
+        by: ["diagnosis"],
+        _count: {
+          diagnosis: true,
+        },
+        where: {
+          diagnosis: {
+            not: null,
+          },
+        },
+      });
+
       // Format species distribution
       const speciesDistribution = speciesData.reduce(
         (acc, item) => {
           if (item.species) {
             acc[item.species] = item._count.species;
+          }
+          return acc;
+        },
+        {} as Record<string, number>
+      );
+
+      // Format diagnosis distribution
+      const diagnosisDistribution = diagnosisData.reduce(
+        (acc, item) => {
+          if (item.diagnosis) {
+            acc[item.diagnosis] = item._count.diagnosis;
           }
           return acc;
         },
@@ -169,6 +193,7 @@ export const caseRouter = createTRPCRouter({
         totalCases,
         recentCases,
         speciesDistribution,
+        diagnosisDistribution,
         aiSummary,
       };
     } catch (error) {
@@ -232,6 +257,36 @@ export const caseRouter = createTRPCRouter({
         throw new Error("Failed to delete case");
       }
     }),
+
+  /**
+   * Deletes a specific case by ID (simplified version for uploads page)
+   */
+  delete: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        await ctx.db.case.delete({
+          where: { id: input.id },
+        });
+        return { success: true };
+      } catch (error) {
+        console.error("Error deleting case:", error);
+        throw new Error("Failed to delete case");
+      }
+    }),
+
+  /**
+   * Deletes all cases (Create New Project functionality)
+   */
+  deleteAll: publicProcedure.mutation(async ({ ctx }) => {
+    try {
+      await ctx.db.case.deleteMany({});
+      return { success: true };
+    } catch (error) {
+      console.error("Error deleting all cases:", error);
+      throw new Error("Failed to delete all cases");
+    }
+  }),
 
   /**
    * Exports all case data to Google Sheets

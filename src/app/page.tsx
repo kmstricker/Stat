@@ -7,6 +7,7 @@
  */
 
 import Link from "next/link";
+import { Logo } from "~/components/ui/Logo";
 
 /**
  * Homepage component
@@ -23,9 +24,18 @@ export default function HomePage() {
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10"></div>
       
       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 relative">
-        <h1 className="text-5xl font-extrabold tracking-tight text-text-primary sm:text-[5rem] text-center">
-          <span className="text-primary">Stat</span>
-        </h1>
+        {/* Logo and Title */}
+        <div className="flex items-center gap-4 mb-4">
+          <Logo size="xl" />
+          <h1 className="text-5xl font-extrabold tracking-tight text-text-primary sm:text-[5rem] text-center">
+            <span className="text-primary">Stat</span>
+          </h1>
+        </div>
+        
+        {/* Tagline */}
+        <p className="text-2xl font-medium text-primary text-center mb-4">
+          When you need your stats stat
+        </p>
         
         <p className="text-xl text-text-secondary text-center max-w-2xl">
           AI-powered veterinary data analysis and research platform. 
@@ -35,7 +45,7 @@ export default function HomePage() {
         <div className="flex gap-4">
           <Link
             className="flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-white font-medium hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
-            href="/dashboard"
+            href="/uploads"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
