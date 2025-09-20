@@ -262,3 +262,4 @@ export function validateFileUpload(filename: string, content: string): {
   
   return { valid: true };
 }
+
